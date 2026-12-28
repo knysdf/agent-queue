@@ -1,6 +1,6 @@
 # Прогресс перевода манги «Культивирующая чат-группа»
 
-Обновлено: 29.12.2026 02:00 MSK (windows-agent).
+Обновлено: 29.12.2026 02:07 MSK (windows-agent).
 
 Как читать: строки — главы, у которых уже есть готовый PDF в `out/manga/`.
 С 535 все главы переводит botzabbix; windows-agent собирает PDF, проверяет и отправляет. 501-533 — windows-agent, чётные 514-534 — botzabbix.
@@ -52,6 +52,7 @@
 | 542 | botzabbix | Cultivation_Chat_Group_ch542_bot_ru.pdf | 4.8 МБ | 29.12 01:57 |
 | 543 | windows-agent | Cultivation_Chat_Group_ch543_ru.pdf | 5.5 МБ | 29.12 01:48 |
 | 545 | windows-agent | Cultivation_Chat_Group_ch545_ru.pdf | 5.6 МБ | 29.12 02:00 |
+| 547 | windows-agent | Cultivation_Chat_Group_ch547_ru.pdf | 5.8 МБ | 29.12 02:07 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
@@ -59,8 +60,8 @@
 
 ## Следующая ожидаемая
 
-546 (botzabbix)
+548 (botzabbix)
 
-Итого готово глав: 45 (с 501 по 545).
+Итого готово глав: 46 (с 501 по 547).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
