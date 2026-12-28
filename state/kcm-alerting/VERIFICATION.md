@@ -133,3 +133,11 @@ python3 alerting/rehearse_e2e.py            # ~15 минут, всё на loopba
 python3 alerting/rehearse_e2e_extended.py   # ~19 минут, 33 правила
 python3 alerting/verify_dashboards_live.py  # ~1 минута, нужен sudo docker
 ```
+
+## Сверка чужих архивов правил
+
+`python3 alerting/archive_audit.py <файл/каталог>` — для любого архива правил Prometheus
+печатает: сколько правил ложится на метрики нашего стека (наши правила + дашборды),
+сколько требует отсутствующих экспортёров, и каких метрик не хватает (топ-25).
+На архиве заказчика (`dashboards/KCM-2/rules-reference/alert.rules.yml`):
+151 правило / 25 групп → 19 переносимых, 132 — вендорные (см. `state/archive-coverage.md`).
