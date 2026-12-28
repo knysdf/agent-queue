@@ -98,4 +98,6 @@ Prometheus с историей этого не происходит; при пе
 `alerting/stand_kit/apply_required_config.sh` — dry-run по умолчанию, `--apply` выполняет:
 бэкап → 7 правил → job `alertmanager`/`vector` в федерацию → `internal_metrics` в Vector →
 `--collector.postmaster` postgres-exporter → `--collector.systemd`/textfile node_exporter →
-reload → проверка. Откат при ошибке reload. Подробно — `alerting/stand_kit/README.md`.
+reload → проверка. Откат при ошибке reload. Подробно — `alerting/stand_kit/README.md`. Приёмка после выкладки —
+`alerting/check_stand_after_deploy.sh` (только чтение, GO/NO-GO по правилам,
+метрикам REQUIRED-CONFIG, Alertmanager, Grafana, mailpit).

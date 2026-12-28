@@ -13,10 +13,9 @@ bash alerting/stand_kit/apply_required_config.sh --dir /opt/kcm
 # 3) выполнить (бэкап в /root/kcm-stand-backup-<ts>, откат при неудачном reload):
 bash alerting/stand_kit/apply_required_config.sh --apply --dir /opt/kcm
 
-# 4) проверки после:
-curl -s localhost:9091/api/v1/rules   | python3 -m json.tool | head -20
-curl -s localhost:9091/api/v1/targets | python3 -c 'import json,sys;d=json.load(sys.stdin);print([(t["labels"]["job"],t["health"]) for t in d["data"]["activeTargets"]])'
-curl -s http://127.0.0.1:9190/metrics | grep -i not_ready
+# 4) проверки после (одна команда, только чтение, GO/NO-GO по всем пунктам):
+bash alerting/check_stand_after_deploy.sh
+#    отдельно: письма через mailpit
 bash alerting/check_email_delivery_stand.sh
 ```
 
@@ -38,6 +37,15 @@ bash alerting/check_email_delivery_stand.sh
 | 7 | печатает: число правил, серии `up{job="alertmanager"}`, `up{job="vector"}`, `pg_postmaster_start_time_seconds`, `node_systemd_unit_state` | — |
 
 Скрипт идемпотентен: повторный запуск не дублирует job'ы/секции.
+
+## 2b. Приёмка после выкладки
+
+`alerting/check_stand_after_deploy.sh` (только чтение): Prometheus готов → 68 правил / 8 групп /
+0 ошибок вычисления → обязательные метрики (job alertmanager, job vector, postmaster, systemd,
+textfile, AM reload, vector buffer) → цели с `up==0` (информационно) → Alertmanager здоров,
+кластер, маршрут watchdog → наличие `zvirt_exporter_not_ready` → Grafana (health + число
+дашбордов) → mailpit. Переменные: `PROM`, `AM`, `GRAF`, `GRAF_USER`, `GRAF_PASS`, `EXP_RULES`,
+`EXP_GROUPS`, `ZVIRT_METRICS`. Код возврата 0, только если NO-GO=0.
 
 ## 3. Чего скрипт НЕ делает (нужно руками)
 

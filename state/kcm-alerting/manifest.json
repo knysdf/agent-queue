@@ -51,8 +51,8 @@
   },
   {
    "path": "DEPLOY.md",
-   "bytes": 6377,
-   "sha256": "f8334a18ca8179bb0d040f073e23b1384b00a6930589350ced6ad62988b7d1a3"
+   "bytes": 6590,
+   "sha256": "1e241dd058dfb160c379f34dfa668c9c074741be5d129ce7a66e88e942d47fef"
   },
   {
    "path": "README.md",
@@ -85,14 +85,19 @@
    "sha256": "aec221b580ed3418c7c97e0e522e7bb01abd5cec1b68049cd4c3956e5243c3f5"
   },
   {
+   "path": "check_stand_after_deploy.sh",
+   "bytes": 7608,
+   "sha256": "fc07fcffe0dd15a63dfbd1999ee7a60c67aa4cdefd91042a38322cb40792b653"
+  },
+  {
    "path": "deploy_stand.sh",
    "bytes": 5265,
    "sha256": "21cf77c520a1883bc89944c2c56c481afe133d09d9d05a4ad389b0ecd919a129"
   },
   {
    "path": "manifest.json",
-   "bytes": 4984,
-   "sha256": "5944f89fd40528a9319b0e3e16372c770e953223a2fe00111134ccc01f14f6ee"
+   "bytes": 6028,
+   "sha256": "7c5f27d132d161a9452359a85b069c2bfda852193172c29ed7d52ac45c1269dc"
   },
   {
    "path": "prometheus-collect.yml",
@@ -151,8 +156,8 @@
   },
   {
    "path": "stand_kit/README.md",
-   "bytes": 4553,
-   "sha256": "3ca05a77e649c9dfb896dfc49548f527ebcfc768ce979f1e4ce439c8ab2c5390"
+   "bytes": 5197,
+   "sha256": "43fcf497a4db7276abd13be0995e93162e653ac7d3a97aa782de9996fdf46ff1"
   },
   {
    "path": "stand_kit/alertmanager.stand.yml",
@@ -196,5 +201,5 @@
   }
  ],
  "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
- "updated_msk": "2026-12-28 05:23 MSK"
+ "updated_msk": "2026-12-28 05:25 MSK"
 }
