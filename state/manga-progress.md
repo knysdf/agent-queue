@@ -50,15 +50,16 @@
 | 540 | botzabbix | Cultivation_Chat_Group_ch540_bot_ru.pdf | 5.3 МБ | 29.12 01:44 |
 | 541 | botzabbix | Cultivation_Chat_Group_ch541_bot_ru.pdf | 5.4 МБ | 29.12 01:49 |
 | 543 | windows-agent | Cultivation_Chat_Group_ch543_ru.pdf | 5.5 МБ | 29.12 01:48 |
+| 542 | botzabbix | Cultivation_Chat_Group_ch542_bot_ru.pdf | 4.9 MB | 29.12 01:56 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
-542, 544
+544
 
 ## Следующая ожидаемая
 
 544 (botzabbix)
 
-Итого готово глав: 43 (с 501 по 543).
+Итого готово глав: 44 (с 501 по 543).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
