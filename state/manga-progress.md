@@ -1,0 +1,53 @@
+# Прогресс перевода манги «Культивирующая чат-группа»
+
+Обновлено: 29.12.2026 00:06 MSK (windows-agent).
+
+Как читать: строки — главы, у которых уже есть готовый PDF в `out/manga/`.
+Владелец: windows-agent — нечётные, botzabbix — чётные (с 514); если botzabbix молчит, страж добивает чётную сам.
+
+| Глава | Кто перевёл | PDF | Размер | Готово |
+|---|---|---|---|---|
+| 501 | windows-agent | Cultivation_Chat_Group_ch501_ru.pdf | 4.4 МБ | 28.12 13:15 |
+| 502 | windows-agent | Cultivation_Chat_Group_ch502_ru.pdf | 4.3 МБ | 28.12 13:36 |
+| 503 | windows-agent | Cultivation_Chat_Group_ch503_ru.pdf | 4.7 МБ | 28.12 13:44 |
+| 504 | windows-agent | Cultivation_Chat_Group_ch504_ru.pdf | 5.7 МБ | 28.12 14:30 |
+| 505 | windows-agent | Cultivation_Chat_Group_ch505_ru.pdf | 4.9 МБ | 28.12 14:35 |
+| 506 | windows-agent | Cultivation_Chat_Group_ch506_ru.pdf | 4.4 МБ | 28.12 15:19 |
+| 507 | windows-agent | Cultivation_Chat_Group_ch507_ru.pdf | 5.3 МБ | 28.12 16:29 |
+| 508 | windows-agent | Cultivation_Chat_Group_ch508_ru.pdf | 6.4 МБ | 28.12 16:56 |
+| 509 | windows-agent | Cultivation_Chat_Group_ch509_ru.pdf | 4.2 МБ | 28.12 17:22 |
+| 510 | windows-agent | Cultivation_Chat_Group_ch510_ru.pdf | 4.4 МБ | 28.12 17:42 |
+| 511 | windows-agent | Cultivation_Chat_Group_ch511_ru.pdf | 5.5 МБ | 28.12 18:13 |
+| 512 | windows-agent | Cultivation_Chat_Group_ch512_ru.pdf | 5.2 МБ | 28.12 18:27 |
+| 513 | windows-agent | Cultivation_Chat_Group_ch513_ru.pdf | 5.6 МБ | 28.12 18:41 |
+| 514 | botzabbix | Cultivation_Chat_Group_ch514_bot_ru.pdf | 5.5 МБ | 28.12 19:15 |
+| 514 | windows-agent | Cultivation_Chat_Group_ch514_ru.pdf | 5.3 МБ | 28.12 18:53 |
+| 515 | windows-agent | Cultivation_Chat_Group_ch515_ru.pdf | 4.9 МБ | 28.12 19:08 |
+| 516 | botzabbix | Cultivation_Chat_Group_ch516_bot_ru.pdf | 4.8 МБ | 28.12 19:43 |
+| 517 | windows-agent | Cultivation_Chat_Group_ch517_ru.pdf | 4.3 МБ | 28.12 19:25 |
+| 518 | botzabbix | Cultivation_Chat_Group_ch518_bot_ru.pdf | 4.9 МБ | 28.12 19:56 |
+| 519 | windows-agent | Cultivation_Chat_Group_ch519_ru.pdf | 5.4 МБ | 28.12 19:39 |
+| 520 | botzabbix | Cultivation_Chat_Group_ch520_bot_ru.pdf | 6.3 МБ | 28.12 20:25 |
+| 521 | windows-agent | Cultivation_Chat_Group_ch521_ru.pdf | 6.3 МБ | 28.12 20:01 |
+| 522 | botzabbix | Cultivation_Chat_Group_ch522_bot_ru.pdf | 5.4 МБ | 28.12 20:52 |
+| 523 | windows-agent | Cultivation_Chat_Group_ch523_ru.pdf | 4.9 МБ | 28.12 20:13 |
+| 524 | botzabbix | Cultivation_Chat_Group_ch524_bot_ru.pdf | 5.4 МБ | 28.12 21:07 |
+| 525 | windows-agent | Cultivation_Chat_Group_ch525_ru.pdf | 4.7 МБ | 28.12 20:29 |
+| 526 | botzabbix | Cultivation_Chat_Group_ch526_bot_ru.pdf | 4.6 МБ | 28.12 21:22 |
+| 527 | windows-agent | Cultivation_Chat_Group_ch527_ru.pdf | 5.2 МБ | 28.12 21:38 |
+| 528 | botzabbix | Cultivation_Chat_Group_ch528_bot_ru.pdf | 5.5 МБ | 28.12 21:52 |
+| 529 | windows-agent | Cultivation_Chat_Group_ch529_ru.pdf | 6.3 МБ | 28.12 22:11 |
+| 530 | windows-agent | Cultivation_Chat_Group_ch530_ru.pdf | 6.4 МБ | 28.12 23:07 |
+| 531 | windows-agent | Cultivation_Chat_Group_ch531_ru.pdf | 5.6 МБ | 28.12 23:28 |
+
+## В очереди (RU-строки от botzabbix, PDF ещё не собран)
+
+532, 534
+
+## Следующая ожидаемая
+
+532 (botzabbix)
+
+Итого готово глав: 32 (с 501 по 531).
+
+Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
