@@ -1,0 +1,20 @@
+GO   конфиг стенда (маршруты и шаблоны) валиден                    - 0 templates
+GO   Alertmanager поднялся                                        127.0.0.1:19093
+GO   critical → oncall                                            [CRITICAL] KcmDiskFull (dc1, na)
+GO   critical не ушёл в общий ящик                                
+GO   warning → общий ящик                                         [FIRING] KcmDiskAlmostFull (dc1, sti)
+GO   warning не ушёл дежурному                                    
+GO   в письме есть подстановка меток (dc1, sti)                   
+GO   env=test → отдельный ящик                                    [FIRING:1] KcmProbeFailed sim warning sim (probes test srv1 node)
+GO   Watchdog → webhook                                           вызовов webhook: 1
+GO   resolved-уведомление после снятия алерта                     [RESOLVED] KcmServiceDegraded (dc1, na)
+
+  писем получено: 5, webhook-вызовов: 1
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmDiskFull (dc1, na)
+   → monitoring@polysys.cbr.loc | [FIRING] KcmDiskAlmostFull (dc1, sti)
+   → monitoring-test@polysys.cbr.loc | [FIRING:1] KcmProbeFailed sim warning sim (probes test srv1 node)
+   → monitoring@polysys.cbr.loc | [FIRING] KcmServiceDegraded (dc1, na)
+   → monitoring@polysys.cbr.loc | [RESOLVED] KcmServiceDegraded (dc1, na)
+GO   smtp_auth_password_file: пароль взят из файла                механизм PLAIN, пользователь alertmanager
+
+итог: 11 из 11 проверок GO

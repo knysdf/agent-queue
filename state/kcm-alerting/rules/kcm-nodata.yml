@@ -1,0 +1,93 @@
+# Слой «данные есть». Ловит тихие отказы: экспортёр упал, джоба исчезла из конфигурации,
+# цель выпала из discovery — панели просто пустые, и по значению это не видно.
+# Правила без `for`: absent_over_time само ждёт всё окно и срабатывает, когда данных нет.
+groups:
+  - name: kcm-nodata-jobs
+    interval: 30s
+    rules:
+      - alert: KcmNoDataNode
+        expr: absent_over_time(up{job="node"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных job=node 30 минут"
+          description: "Метрик node_exporter нет ни с одной цели. Проверить конфигурацию job и живость целей."
+
+      - alert: KcmNoDataSnmp
+        expr: absent_over_time(up{job="snmp"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных job=snmp 30 минут"
+          description: "Ни одна SNMP-цель не опрашивается. Проверить snmp_exporter и список целей."
+
+      - alert: KcmNoDataIpmi
+        expr: absent_over_time(up{job="ipmi"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных job=ipmi 30 минут"
+          description: "ipmi_exporter не отвечает ни по одной цели."
+
+      - alert: KcmNoDataZvirt
+        expr: absent_over_time(up{job="zvirt"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных job=zvirt 30 минут"
+          description: "Экспортёр zVirt не опрашивается — виртуализация без мониторинга."
+
+      - alert: KcmNoDataPostgres
+        expr: absent_over_time(up{job="postgres"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных job=postgres 30 минут"
+          description: "postgres_exporter не опрашивается — метрик СУБД нет."
+
+      - alert: KcmNoDataBlackbox
+        expr: absent_over_time(up{job=~"blackbox.*"}[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Нет данных blackbox-проб 30 минут"
+          description: "Ни одна проба не выполняется. Проверить blackbox_exporter и job-ы blackbox-*."
+
+  - name: kcm-nodata-metrics
+    interval: 30s
+    rules:
+      - alert: KcmNoMetricProbeSuccess
+        expr: absent_over_time(probe_success[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Метрики probe_success нет 30 минут"
+          description: "Пробы не отдают результат: сломан blackbox_exporter или релейбл."
+
+      - alert: KcmNoMetricPgUp
+        expr: absent_over_time(pg_up[30m])
+        labels: {severity: critical, category: nodata}
+        annotations:
+          summary: "Метрики pg_up нет 30 минут"
+          description: "postgres_exporter отвечает, но метрики pg_up нет — сломан DSN или сборщик."
+
+      - alert: KcmNoMetricDisk
+        expr: absent_over_time(node_filesystem_avail_bytes[30m])
+        labels: {severity: warning, category: nodata}
+        annotations:
+          summary: "Нет метрик файловых систем 30 минут"
+          description: "Правила по диску не работают: отсутствует node_filesystem_avail_bytes."
+
+      - alert: KcmNoMetricIpmiUp
+        expr: absent_over_time(ipmi_up[30m])
+        labels: {severity: warning, category: nodata}
+        annotations:
+          summary: "Метрики ipmi_up нет 30 минут"
+          description: "Экспортёр отвечает, но ipmi_up не отдаёт: сломан модуль или конфиг коллектора."
+
+      - alert: KcmNoMetricNodeUname
+        expr: absent_over_time(node_uname_info{job="node"}[30m])
+        labels: {severity: warning, category: nodata}
+        annotations:
+          summary: "node_exporter не отдаёт node_uname_info 30 минут"
+          description: "Цель up, но характерной метрики node_exporter нет: пустой коллектор или чужой экспортёр на порту 9100."
+
+      - alert: KcmNoMetricSnmpPdus
+        expr: absent_over_time(snmp_scrape_pdus_returned[30m])
+        labels: {severity: warning, category: nodata}
+        annotations:
+          summary: "Нет метрик SNMP-опроса 30 минут"
+          description: "snmp_scrape_pdus_returned отсутствует — опрос SNMP не выполняется."

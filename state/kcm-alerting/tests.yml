@@ -1,0 +1,958 @@
+# Юнит-тесты правил: promtool test rules tests/rules_test.yml
+# Проверяют не синтаксис, а семантику: при каких данных алерт срабатывает и при каких нет.
+# exp_annotations обязательны: promtool сравнивает аннотации точно.
+rule_files:
+  - ../rules/kcm-platform.yml
+  - ../rules/kcm-nodata.yml
+  - ../rules/kcm-hosts.yml
+  - ../rules/kcm-probes.yml
+  - ../rules/kcm-pg.yml
+  - ../rules/kcm-hardware.yml
+  - ../rules/kcm-virt.yml
+
+evaluation_interval: 1m
+
+tests:
+  # --- платформа ------------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="10.0.0.1:9100",site="dc1"}'
+        values: '1 1 0 0 0 0 0 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: KcmScrapeFailed
+        exp_alerts: []            # упало только что: 5 минут ещё не прошло
+      - eval_time: 9m
+        alertname: KcmScrapeFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, job: node, instance: "10.0.0.1:9100", site: dc1}
+            exp_annotations:
+              summary: "Цель 10.0.0.1:9100 (node) не опрашивается"
+              description: "Скрейп node / 10.0.0.1:9100 не проходит 5 минут (site dc1). Проверить, жив ли экспортёр и сеть до него."
+
+  - interval: 1m
+    input_series:
+      - series: 'up{job="federate-dc2",instance="172.24.9.136:9090",site="dc1"}'
+        values: '1 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: KcmCollectorDown
+        exp_alerts:
+          - exp_labels: {severity: critical, category: platform, job: federate-dc2, instance: "172.24.9.136:9090", site: dc1}
+            exp_annotations:
+              summary: "Коллектор 172.24.9.136:9090 не отдаёт федерацию"
+              description: "Федерация federate-dc2 не может забрать метрики у 172.24.9.136:9090 более 2 минут."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_rule_evaluation_failures_total{instance="dc1-fed:9090",rule_group="kcm-hosts"}'
+        values: '0 0 5 10 15 15 15 15 15 15 15 15 15'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmRuleEvalFailures
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090", rule_group: kcm-hosts}
+            exp_annotations:
+              summary: "Ошибки вычисления правил на dc1-fed:9090"
+              description: "Правило kcm-hosts падает при вычислении — алерты по нему не работают. Смотреть Error evaluating rule в журнале."
+
+  - interval: 1m
+    input_series:
+      - series: 'alertmanager_cluster_members{instance="am-1:9093"}'
+        values: '1 1 1 1 1 1 1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmAlertmanagerClusterDegraded
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "am-1:9093"}
+            exp_annotations:
+              summary: "Кластер Alertmanager без резерва (am-1:9093)"
+              description: "В кластере 1 участник(ов) вместо двух. При отказе единственного узла уведомления прекратятся."
+
+  - interval: 1m
+    input_series:
+      - series: 'alertmanager_notifications_failed_total{integration="email"}'
+        values: '0+1x25'
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: KcmAlertmanagerNotificationsFailing
+        exp_alerts:
+          - exp_labels: {severity: critical, category: platform}
+            exp_annotations:
+              summary: "Alertmanager не может доставить уведомления"
+              description: "Растёт alertmanager_notifications_failed_total — письма не уходят. Проверить SMTP и пароль (smtp_auth_password_file)."
+
+  - interval: 1m
+    input_series:
+      - series: 'x_metric'
+        values: '1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: KcmWatchdog
+        exp_alerts:
+          - exp_labels: {severity: none, category: platform}
+            exp_annotations:
+              summary: "Watchdog: конвейер уведомлений жив"
+              description: "Постоянно активный алерт для внешнего приёмника. Пропал — ломать тревогу."
+
+  # --- слой «данных нет» ----------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'other_metric{job="none"}'
+        values: '1 1 1'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: KcmNoDataNode
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata, job: node}
+            exp_annotations:
+              summary: "Нет данных job=node 30 минут"
+              description: "Метрик node_exporter нет ни с одной цели. Проверить конфигурацию job и живость целей."
+
+  # --- хосты ---------------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="h1",mountpoint="/",fstype="ext4",site="dc1"}'
+        values: '10x20'
+      - series: 'node_filesystem_size_bytes{instance="h1",mountpoint="/",fstype="ext4",site="dc1"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KcmDiskAlmostFull
+        exp_alerts: []            # порог держится 10 минут
+      - eval_time: 12m
+        alertname: KcmDiskAlmostFull
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h1, mountpoint: /, fstype: ext4, site: dc1}
+            exp_annotations:
+              summary: "Мало места: h1 /"
+              description: "Свободно 10%. Нужно освободить место или расширить том."
+      - eval_time: 12m
+        alertname: KcmDiskFull
+        exp_alerts: []            # 10% > 5%, критического быть не должно
+      - eval_time: 12m
+        alertname: KcmDiskFillSoon
+        exp_alerts: []            # тренда нет
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="h2",mountpoint="/",fstype="ext4",site="dc1"}'
+        values: '4x20'
+      - series: 'node_filesystem_size_bytes{instance="h2",mountpoint="/",fstype="ext4",site="dc1"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmDiskFull
+        exp_alerts:
+          - exp_labels: {severity: critical, category: hosts, instance: h2, mountpoint: /, fstype: ext4, site: dc1}
+            exp_annotations:
+              summary: "Критически мало места: h2 /"
+              description: "Свободно 4%. Возможна остановка записи WAL и БД."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="h3",site="dc1"}'
+        values: '5x20'
+      - series: 'node_memory_MemTotal_bytes{instance="h3",site="dc1"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmMemoryHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h3, site: dc1}
+            exp_annotations:
+              summary: "Высокое использование памяти: h3"
+              description: "Занято 95% (MemAvailable). Возможен OOM-киллер."
+      - eval_time: 12m
+        alertname: KcmMemoryCritical
+        exp_alerts: []            # ровно 95%: строгое > не выполнено
+
+  # --- пробы ---------------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{instance="srv1",service="https",contour="сти",site="dc1",env="prod"}'
+        values: '0x20'
+      - series: 'probe_success{instance="srv2",service="https",contour="сти",site="dc1",env="prod"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: KcmServiceDown
+        exp_alerts: []            # 5 минут после начала отказа ещё не прошло
+      - eval_time: 8m
+        alertname: KcmServiceDown
+        exp_alerts:
+          - exp_labels: {severity: critical, category: probes, contour: сти, service: https, site: dc1, env: prod}
+            exp_annotations:
+              summary: "Подсистема сти: недоступно 50% проверок https"
+              description: "Не менее половины целей сервиса https не отвечают 5 минут (site dc1, env prod). Проверить площадку и сеть до подсистемы."
+      - eval_time: 18m
+        alertname: KcmServiceDegraded
+        exp_alerts:
+          - exp_labels: {severity: warning, category: probes, contour: сти, service: https, site: dc1, env: prod}
+            exp_annotations:
+              summary: "Подсистема сти: недоступно 50% проверок https"
+              description: "Часть целей сервиса https не отвечает 15 минут (site dc1)."
+      - eval_time: 8m
+        alertname: KcmProbeFailed
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 12m
+        alertname: KcmServiceDegraded
+        exp_alerts: []            # 15 минут ещё не прошло
+
+  - interval: 1m
+    input_series:
+      - series: 'probe_ssl_earliest_cert_expiry{instance="https://srv1",service="https",contour="сти",site="dc1",env="prod"}'
+        values: '90060x70'
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: KcmSslCertExpiringSoon
+        exp_alerts:
+          - exp_labels: {severity: warning, category: probes, instance: "https://srv1", service: https, contour: сти, site: dc1, env: prod}
+            exp_annotations:
+              summary: "Сертификат истекает через 1d 0h 0m 0s: https://srv1"
+              description: "Пора продлить сертификат (https, подсистема сти)."
+      - eval_time: 61m
+        alertname: KcmSslCertExpiring
+        exp_alerts:
+          - exp_labels: {severity: critical, category: probes, instance: "https://srv1", service: https, contour: сти, site: dc1, env: prod}
+            exp_annotations:
+              summary: "Сертификат истекает через 1d 0h 0m 0s: https://srv1"
+              description: "Менее 7 суток до истечения. Отказ TLS-доступа, если не заменить."
+
+  # --- СУБД -----------------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'pg_up{instance="pg17:9187",site="dc1"}'
+        values: '1 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: KcmPgDown
+        exp_alerts:
+          - exp_labels: {severity: critical, category: db, instance: "pg17:9187", site: dc1}
+            exp_annotations:
+              summary: "СУБД недоступна (pg17:9187)"
+              description: "postgres_exporter не может подключиться к базе 2 минуты. Метрики мониторинга не пишутся."
+
+  - interval: 1m
+    input_series:
+      - series: 'pg_stat_database_numbackends{instance="pg17:9187",site="dc1",datname="metrics"}'
+        values: '85x20'
+      - series: 'pg_settings_max_connections{instance="pg17:9187",site="dc1"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmPgConnectionSaturation
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, instance: "pg17:9187", site: dc1}
+            exp_annotations:
+              summary: "Занято 85% подключений к СУБД"
+              description: "Число сессий близко к max_connections. Новые приложения могут получить too many clients."
+      - eval_time: 12m
+        alertname: KcmPgConnectionExhausted
+        exp_alerts: []            # 85% < 95%
+
+  - interval: 1m
+    input_series:
+      - series: 'timescaledb_uncompressed_chunks{instance="pg17:9187",site="dc1",hypertable_name="metrics_ts"}'
+        values: '3x400'
+    alert_rule_test:
+      - eval_time: 180m
+        alertname: KcmTsdbCompressionLag
+        exp_alerts: []            # 6 часов ещё не прошло
+      - eval_time: 380m
+        alertname: KcmTsdbCompressionLag
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, instance: "pg17:9187", site: dc1, hypertable_name: metrics_ts}
+            exp_annotations:
+              summary: "Сжатие чанков TimescaleDB не успевает: metrics_ts"
+              description: "Несжатых чанков 3 больше двух 6 часов. Проверить job сжатия и очередь фоновых задач."
+
+  # --- железо и виртуализация ----------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'ipmi_sensor_state{instance="bmc1",name="CPU 1 Temp",type="Temperature",site="dc1"}'
+        values: '2x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmIpmiSensorCritical
+        exp_alerts:
+          - exp_labels: {severity: critical, category: hardware, instance: bmc1, name: "CPU 1 Temp", type: Temperature, site: dc1}
+            exp_annotations:
+              summary: "Авария датчика: bmc1 — CPU 1 Temp"
+              description: "Сенсор CPU 1 Temp (Temperature) в критическом состоянии 10 минут."
+
+  - interval: 1m
+    input_series:
+      - series: 'ifOperStatus{instance="sw1",ifIndex="12",site="dc1"}'
+        values: '2x40'
+      - series: 'ifAdminStatus{instance="sw1",ifIndex="12",site="dc1"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: KcmSnmpInterfaceDown
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hardware, instance: sw1, ifIndex: "12", site: dc1}
+            exp_annotations:
+              summary: "Интерфейс устройства без линка: sw1 ifIndex 12"
+              description: "ifOperStatus = down при ifAdminStatus = up более 30 минут ()."
+
+  - interval: 1m
+    input_series:
+      - series: 'zvirt_exporter_not_ready{instance="zvirt:9190",site="dc1"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: KcmZvirtExporterNotReady
+        exp_alerts:
+          - exp_labels: {severity: warning, category: virt, instance: "zvirt:9190", site: dc1}
+            exp_annotations:
+              summary: "Экспортёр zVirt не готов: zvirt:9190"
+              description: "zvirt_exporter_not_ready = 1 более 15 минут — метрики виртуализации не поступают."
+
+  # --- платформа: остальные правила -----------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="10.0.0.2:9100",site="dc1"}'
+        values: '1 0x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KcmScrapeFailedLong
+        exp_alerts: []            # 30 минут ещё не прошло
+      - eval_time: 36m
+        alertname: KcmScrapeFailedLong
+        exp_alerts:
+          - exp_labels: {severity: critical, category: platform, job: node, instance: "10.0.0.2:9100", site: dc1}
+            exp_annotations:
+              summary: "Цель 10.0.0.2:9100 (node) недоступна 30 минут"
+              description: "Источник метрик не отвечает полчаса (site dc1). Данные по объекту не поступают."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_time_seconds{instance="h1",site="dc1",env="prod"}'
+        values: '1000x10'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmDataStale
+        exp_alerts: []            # последний сэмпл всего 3 минуты назад
+      - eval_time: 24m
+        alertname: KcmDataStale
+        exp_alerts:
+          - exp_labels: {severity: critical, category: platform, site: dc1}
+            exp_annotations:
+              summary: "Свежих метрик нет более 5 минут (site dc1)"
+              description: "Последний сэмпл node_time_seconds старше 5 минут. Смотреть коллектор и федерацию площадки."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_config_last_reload_successful{instance="dc1-fed:9090"}'
+        values: '1 1 0x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmConfigReloadFailed
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: KcmConfigReloadFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090"}
+            exp_annotations:
+              summary: "Конфигурация Prometheus не применилась (dc1-fed:9090)"
+              description: "Последний reload завершился ошибкой, сервис работает на старой конфигурации. Смотреть журнал: Error reloading config."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_rule_group_iterations_missed_total{instance="dc1-fed:9090",rule_group="kcm-hosts"}'
+        values: '0 0 3x20'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: KcmRuleIterationsMissed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090", rule_group: kcm-hosts}
+            exp_annotations:
+              summary: "Не успевает вычислять правила (dc1-fed:9090)"
+              description: "Итерации групп правил пропускаются — нагрузка на запросы слишком высокая (kcm-hosts)."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_tsdb_compactions_failed_total{instance="dc1-fed:9090"}'
+        values: '0 0 2x80'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmTsdbCompactionFailed
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmTsdbCompactionFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090"}
+            exp_annotations:
+              summary: "Ошибка компактизации TSDB (dc1-fed:9090)"
+              description: "Компактизация не прошла — растёт место на диске и число блоков."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_tsdb_wal_corruptions_total{instance="dc1-fed:9090"}'
+        values: '0 0 1x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmTsdbWalCorrupt
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090"}
+            exp_annotations:
+              summary: "Повреждения WAL в TSDB (dc1-fed:9090)"
+              description: "Зафиксированы повреждённые записи WAL — возможна потеря части сэмплов."
+
+  - interval: 1m
+    input_series:
+      - series: 'process_start_time_seconds{instance="dc1-fed:9090"}'
+        values: '100 100 200 200 300 300 300 300 300 300 300 300 300 300'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: KcmPrometheusRestartLoop
+        exp_alerts: []            # два перезапуска, но 5 минут ещё не прошло
+      - eval_time: 10m
+        alertname: KcmPrometheusRestartLoop
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "dc1-fed:9090"}
+            exp_annotations:
+              summary: "Prometheus перезапускался более одного раза за час (dc1-fed:9090)"
+              description: "Проверить причину: память, OOM, ошибка конфигурации."
+
+  - interval: 1m
+    input_series:
+      - series: 'other_metric{job="none"}'
+        values: '1 1 1'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: KcmAlertmanagerNoData
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform}
+            exp_annotations:
+              summary: "Метрик Alertmanager нет 30 минут"
+              description: "Либо в scrape_configs отсутствует job alertmanager, либо оба узла недоступны."
+
+  - interval: 1m
+    input_series:
+      # Метки buffer_id/stage ровно как у vector_buffer_* на живом 0.63.0.
+      - series: 'vector_buffer_size_events{instance="mon1:9598",component_id="sink_pg",component_type="postgres",buffer_id="sink_pg",stage="0"}'
+        values: '0+45x10 450x25'
+      - series: 'vector_buffer_max_size_events{instance="mon1:9598",component_id="sink_pg",component_type="postgres",buffer_id="sink_pg",stage="0"}'
+        values: '500x35'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmVectorBufferSaturated
+        exp_alerts: []            # буфер заполнился на 9-й минуте, 10 минут ещё не прошло
+      - eval_time: 22m
+        alertname: KcmVectorBufferSaturated
+        exp_alerts:
+          - exp_labels: {severity: warning, category: apps, instance: "mon1:9598", component_id: sink_pg, component_type: postgres, buffer_id: sink_pg, stage: "0"}
+            exp_annotations:
+              summary: "Vector: буфер компонента sink_pg заполнен"
+              description: "Заполнено 90% буфера (postgres, stage=0). Приёмник не успевает отдавать, события могут теряться."
+
+  # --- слой «данных нет»: остальные правила ---------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'other_metric{job="none"}'
+        values: '1 1 1'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: KcmNoDataSnmp
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata, job: snmp}
+            exp_annotations:
+              summary: "Нет данных job=snmp 30 минут"
+              description: "Ни одна SNMP-цель не опрашивается. Проверить snmp_exporter и список целей."
+      - eval_time: 45m
+        alertname: KcmNoDataIpmi
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata, job: ipmi}
+            exp_annotations:
+              summary: "Нет данных job=ipmi 30 минут"
+              description: "ipmi_exporter не отвечает ни по одной цели."
+      - eval_time: 45m
+        alertname: KcmNoDataZvirt
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata, job: zvirt}
+            exp_annotations:
+              summary: "Нет данных job=zvirt 30 минут"
+              description: "Экспортёр zVirt не опрашивается — виртуализация без мониторинга."
+      - eval_time: 45m
+        alertname: KcmNoDataPostgres
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata, job: postgres}
+            exp_annotations:
+              summary: "Нет данных job=postgres 30 минут"
+              description: "postgres_exporter не опрашивается — метрик СУБД нет."
+      - eval_time: 45m
+        alertname: KcmNoDataBlackbox
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata}
+            exp_annotations:
+              summary: "Нет данных blackbox-проб 30 минут"
+              description: "Ни одна проба не выполняется. Проверить blackbox_exporter и job-ы blackbox-*."
+      - eval_time: 45m
+        alertname: KcmNoMetricProbeSuccess
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata}
+            exp_annotations:
+              summary: "Метрики probe_success нет 30 минут"
+              description: "Пробы не отдают результат: сломан blackbox_exporter или релейбл."
+      - eval_time: 45m
+        alertname: KcmNoMetricPgUp
+        exp_alerts:
+          - exp_labels: {severity: critical, category: nodata}
+            exp_annotations:
+              summary: "Метрики pg_up нет 30 минут"
+              description: "postgres_exporter отвечает, но метрики pg_up нет — сломан DSN или сборщик."
+      - eval_time: 45m
+        alertname: KcmNoMetricDisk
+        exp_alerts:
+          - exp_labels: {severity: warning, category: nodata}
+            exp_annotations:
+              summary: "Нет метрик файловых систем 30 минут"
+              description: "Правила по диску не работают: отсутствует node_filesystem_avail_bytes."
+      - eval_time: 45m
+        alertname: KcmNoMetricSnmpPdus
+        exp_alerts:
+          - exp_labels: {severity: warning, category: nodata}
+            exp_annotations:
+              summary: "Нет метрик SNMP-опроса 30 минут"
+              description: "snmp_scrape_pdus_returned отсутствует — опрос SNMP не выполняется."
+
+  # --- пробы: остальные правила ---------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'probe_dns_query_succeeded{instance="10.0.0.53",desc="dns1",site="dc1"}'
+        values: '0x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmDnsProbeFailed
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmDnsProbeFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: probes, instance: "10.0.0.53", desc: dns1, site: dc1}
+            exp_annotations:
+              summary: "DNS-проверка не проходит: 10.0.0.53"
+              description: "Резолвер 10.0.0.53 не отвечает на проверочный запрос (dns1)."
+
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{instance="srv9",service="ldap",contour="na",site="dc1",env="prod",desc="ldap srv9"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmProbeFailed
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmProbeFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: probes, instance: srv9, service: ldap, contour: na, site: dc1, env: prod, desc: "ldap srv9"}
+            exp_annotations:
+              summary: "Проба не проходит: srv9 (ldap)"
+              description: "ldap srv9 — ldap на srv9 не отвечает 15 минут (подсистема na, site dc1)."
+
+  # --- СУБД: остальные правила ----------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'pg_stat_database_deadlocks{datname="metrics",instance="pg17:9187",site="dc1"}'
+        values: '0 0 3x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmPgDeadlocks
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmPgDeadlocks
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, datname: metrics, instance: "pg17:9187", site: dc1}
+            exp_annotations:
+              summary: "Взаимные блокировки в СУБД: 3 за час"
+              description: "База metrics: deadlock-и за час. Разобрать запросы-виновники."
+
+  - interval: 1m
+    input_series:
+      - series: 'pg_stat_database_blks_hit{datname="metrics",instance="pg17:9187",site="dc1"}'
+        values: '0+900x60'
+      - series: 'pg_stat_database_blks_read{datname="metrics",instance="pg17:9187",site="dc1"}'
+        values: '0+200x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KcmPgCacheHitLow
+        exp_alerts: []            # 30 минут ещё не прошло
+      - eval_time: 40m
+        alertname: KcmPgCacheHitLow
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, instance: "pg17:9187", site: dc1}
+            exp_annotations:
+              summary: "Низкий кэш-хит СУБД: 81.82%"
+              description: "Доля чтения из кэша ниже 90% полчаса — растёт нагрузка на диск. Проверить shared_buffers и рабочий набор."
+
+  - interval: 1m
+    input_series:
+      - series: 'pg_postmaster_start_time_seconds{instance="pg17:9187",site="dc1"}'
+        values: '100 100 200 200 300 300 300 300 300 300 300 300 300'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmPgRestart
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, instance: "pg17:9187", site: dc1}
+            exp_annotations:
+              summary: "СУБД перезапускалась более одного раза за час"
+              description: "Проверить журнал PostgreSQL: аварийная остановка или обновление."
+
+  - interval: 1m
+    input_series:
+      - series: 'timescaledb_hypertable_size_bytes{instance="pg17:9187",site="dc1",hypertable_name="metrics_ts"}'
+        values: '0+27777777x400'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KcmTsdbGrowthHigh
+        exp_alerts: []            # 30 минут ещё не прошло
+      - eval_time: 380m
+        alertname: KcmTsdbGrowthHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: db, instance: "pg17:9187", site: dc1, hypertable_name: metrics_ts}
+            exp_annotations:
+              summary: "Приток метрик выше плана: 40G в сутки"
+              description: "Рост гипертаблицы metrics_ts больше 30 ГБ/сутки (план ~20). Проверить новые цели и кардинальность метрик."
+
+  # --- хосты: остальные правила ---------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_files_free{instance="h5",mountpoint="/var",fstype="ext4",site="dc1"}'
+        values: '5x30'
+      - series: 'node_filesystem_files{instance="h5",mountpoint="/var",fstype="ext4",site="dc1"}'
+        values: '100x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmInodesLow
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmInodesLow
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h5, mountpoint: /var, fstype: ext4, site: dc1}
+            exp_annotations:
+              summary: "Мало inode: h5 /var"
+              description: "Свободно 5% inode. Проверить мелкие файлы и логи."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="h6",mountpoint="/data",fstype="ext4",site="dc1"}'
+        values: '560-1x400'
+      - series: 'node_filesystem_size_bytes{instance="h6",mountpoint="/data",fstype="ext4",site="dc1"}'
+        values: '2000x400'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KcmDiskFillSoon
+        exp_alerts: []            # 30 минут ещё не прошло
+      - eval_time: 380m
+        alertname: KcmDiskFillSoon
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h6, mountpoint: /data, fstype: ext4, site: dc1}
+            exp_annotations:
+              summary: "Диск заполнится за сутки: h6 /data"
+              description: "При текущей скорости записи места не хватит в пределах 24 часов."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_readonly{instance="h7",mountpoint="/",fstype="ext4",site="dc1"}'
+        values: '0 0 1x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmFilesystemReadonly
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h7, mountpoint: /, fstype: ext4, site: dc1}
+            exp_annotations:
+              summary: "Файловая система только для чтения: h7 /"
+              description: "Ядро перевело ФС в ro (ошибка диска или ФС). Запись на неё не идёт."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="h8",site="dc1"}'
+        values: '3x20'
+      - series: 'node_memory_MemTotal_bytes{instance="h8",site="dc1"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: KcmMemoryCritical
+        exp_alerts: []            # 5 минут ещё не прошло
+      - eval_time: 8m
+        alertname: KcmMemoryCritical
+        exp_alerts:
+          - exp_labels: {severity: critical, category: hosts, instance: h8, site: dc1}
+            exp_annotations:
+              summary: "Память на исходе: h8"
+              description: "Занято 97%. Вероятна остановка сервисов OOM-киллером."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{mode="idle",cpu="0",instance="h9",site="dc1"}'
+        values: '0+3x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmCpuHigh
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmCpuHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h9, site: dc1}
+            exp_annotations:
+              summary: "Высокая загрузка CPU: h9"
+              description: "Загрузка 95% за 15 минут."
+
+  - interval: 1m
+    input_series:
+      # job добавлен намеренно: на реальном скрейпе node_load5 несёт job/contour/env,
+      # count by(instance,site) их не оставляет — правило обязано матчиться через on().
+      - series: 'node_load5{instance="h10",site="dc1",job="node"}'
+        values: '2.5x30'
+      - series: 'node_cpu_seconds_total{mode="idle",cpu="0",instance="h10",site="dc1",job="node"}'
+        values: '0+57x30'
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: KcmLoadHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h10, site: dc1}
+            exp_annotations:
+              summary: "Высокий load average: h10"
+              description: "Load5 / число ядер = 2.5 (порог 2). Процессы ждут CPU или диска."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_vmstat_oom_kill{instance="h11",site="dc1"}'
+        values: '0 0 1x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmOomKilled
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmOomKilled
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h11, site: dc1}
+            exp_annotations:
+              summary: "OOM-киллер убивал процессы: h11"
+              description: "За час зафиксировано 1 срабатываний OOM. Проверить лимиты и потребление."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_timex_offset_seconds{instance="h12",site="dc1"}'
+        values: '-0.25x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmTimexOffsetHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h12, site: dc1}
+            exp_annotations:
+              summary: "Смещение часов: h12"
+              description: "Смещение системного времени 0.250 с (порог 100 мс, node_timex_offset_seconds)."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_timex_sync_status{instance="h13",site="dc1"}'
+        values: '1 1 0x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmTimexNotSynced
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h13, site: dc1}
+            exp_annotations:
+              summary: "Системное время не синхронизировано: h13"
+              description: "node_timex_sync_status = 0. Проверить chrony/systemd-timesyncd."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_nf_conntrack_entries{instance="h15",site="dc1"}'
+        values: '950x20'
+      - series: 'node_nf_conntrack_entries_limit{instance="h15",site="dc1"}'
+        values: '1000x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmConntrackHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h15, site: dc1}
+            exp_annotations:
+              summary: "Почти исчерпана таблица conntrack: h15"
+              description: "Занято 95%. При исчерпании новые соединения будут отбрасываться."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filefd_allocated{instance="h16",site="dc1"}'
+        values: '95000x20'
+      - series: 'node_filefd_maximum{instance="h16",site="dc1"}'
+        values: '100000x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmFileDescriptorsHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h16, site: dc1}
+            exp_annotations:
+              summary: "Мало файловых дескрипторов: h16"
+              description: "Занято 95% от системного лимита."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_textfile_scrape_error{instance="h17",site="dc1"}'
+        values: '0 0 1x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmTextfileScrapeError
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, instance: h17, site: dc1}
+            exp_annotations:
+              summary: "node_exporter не читает textfile-метрики: h17"
+              description: "Ошибка разбора .prom-файлов — метрики аудита и NTP могут пропасть."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_systemd_unit_state{state="failed",type="service",name="prometheus.service",instance="mon1",site="dc1"}'
+        values: '1x20'
+      - series: 'node_systemd_unit_state{state="failed",type="service",name="sshd.service",instance="mon1",site="dc1"}'
+        values: '1x20'
+      - series: 'node_systemd_unit_state{state="failed",type="socket",name="prometheus.socket",instance="mon1",site="dc1"}'
+        values: '1x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: KcmSystemdUnitFailed
+        exp_alerts:
+          - exp_labels: {severity: critical, category: hosts, state: failed, type: service, name: prometheus.service, instance: mon1, site: dc1}
+            exp_annotations:
+              summary: "Служба в состоянии failed: prometheus.service (mon1)"
+              description: "Юнит prometheus.service упал и не перезапустился (Restart= не спас). Смотреть journalctl -u prometheus.service."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_network_info{device="eth0",operstate="down",adminstate="up",instance="h18",site="dc1"}'
+        values: '1x20'
+      - series: 'node_network_info{device="eth1",operstate="unknown",adminstate="up",instance="h18",site="dc1"}'
+        values: '1x20'            # unknown — не алерт
+      - series: 'node_network_info{device="eth2",operstate="down",adminstate="down",instance="h18",site="dc1"}'
+        values: '1x20'            # выключен административно — не алерт
+      - series: 'node_network_info{device="lo",operstate="down",adminstate="up",instance="h18",site="dc1"}'
+        values: '1x20'            # исключён фильтром
+      - series: 'node_network_info{device="docker0",operstate="down",adminstate="up",instance="h18",site="dc1"}'
+        values: '1x20'            # исключён фильтром
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmHostNetworkDown
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmHostNetworkDown
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hosts, device: eth0, operstate: down, adminstate: up, instance: h18, site: dc1}
+            exp_annotations:
+              summary: "Интерфейс без линка: h18 eth0"
+              description: "operstate = down при adminstate = up более 15 минут: кабель, порт коммутатора или драйвер."
+
+  # --- железо: остальные правила --------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'ipmi_up{instance="bmc2",collector="ipmi",site="dc1"}'
+        values: '1 1 0x20'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmIpmiUnreachable
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmIpmiUnreachable
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hardware, instance: bmc2, collector: ipmi, site: dc1}
+            exp_annotations:
+              summary: "BMC не отвечает: bmc2 (коллектор ipmi)"
+              description: "ipmi_up = 0 более 15 минут. Потерян контроль питания и сенсоров сервера."
+
+  - interval: 1m
+    input_series:
+      - series: 'ipmi_sensor_state{instance="bmc2",name="Fan 1",type="Fan",site="dc1"}'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KcmIpmiSensorWarning
+        exp_alerts: []            # 30 минут ещё не прошло
+      - eval_time: 34m
+        alertname: KcmIpmiSensorWarning
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hardware, instance: bmc2, name: "Fan 1", type: Fan, site: dc1}
+            exp_annotations:
+              summary: "Предупреждение датчика: bmc2 — Fan 1"
+              description: "Сенсор Fan 1 (Fan) в состоянии warning полчаса."
+
+  - interval: 1m
+    input_series:
+      - series: 'snmp_scrape_pdus_returned{instance="sw2",desc="switch2",site="dc1"}'
+        values: '0x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmSnmpNoPdus
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmSnmpNoPdus
+        exp_alerts:
+          - exp_labels: {severity: warning, category: hardware, instance: sw2, desc: switch2, site: dc1}
+            exp_annotations:
+              summary: "SNMP-устройство не отдаёт данные: sw2"
+              description: "snmp_scrape_pdus_returned = 0 более 15 минут (switch2). Проверить community/ACL на устройстве."
+
+  # --- платформа: медленные скрейпы и отброшенные сэмплы --------------------
+  - interval: 1m
+    input_series:
+      - series: 'scrape_duration_seconds{job="node",instance="h:9100",site="dc1"}'
+        values: '2 2 12x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: KcmScrapeSlow
+        exp_alerts: []            # 15 минут ещё не прошло
+      - eval_time: 20m
+        alertname: KcmScrapeSlow
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, job: node, instance: "h:9100", site: dc1}
+            exp_annotations:
+              summary: "Медленный скрейп: node / h:9100 (12 с)"
+              description: "Скрейп идёт дольше 10 секунд 15 минут. Проверить, тормозит экспортёр или сеть: приближение к scrape_timeout даёт пропуски сэмплов."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_target_scrapes_sample_out_of_order_total'
+        values: '0 0 5x25'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KcmScrapeSamplesRejected
+        exp_alerts: []            # 10 минут ещё не прошло
+      - eval_time: 14m
+        alertname: KcmScrapeSamplesRejected
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform}
+            exp_annotations:
+              summary: "Prometheus отбрасывает сэмплы при скрейпе"
+              description: "За 15 минут отклонены сэмплы: нарушение порядка, дубликаты метки времени или выход за границы. Смотреть журнал: Error on ingesting ... samples."
+
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_target_scrapes_exceeded_sample_limit_total'
+        values: '0 0 3x20'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: KcmScrapeSampleLimitHit
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform}
+            exp_annotations:
+              summary: "Цель упёрлась в sample_limit"
+              description: "Скрейп отклонён целиком: сэмплов больше, чем sample_limit в job. Проверить кардинальность метрик и лимит."
+
+  - interval: 1m
+    input_series:
+      - series: 'other_metric{job="none"}'
+        values: '1 1 1'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: KcmNoMetricIpmiUp
+        exp_alerts:
+          - exp_labels: {severity: warning, category: nodata}
+            exp_annotations:
+              summary: "Метрики ipmi_up нет 30 минут"
+              description: "Экспортёр отвечает, но ipmi_up не отдаёт: сломан модуль или конфиг коллектора."
+      - eval_time: 45m
+        alertname: KcmNoMetricNodeUname
+        exp_alerts:
+          - exp_labels: {severity: warning, category: nodata, job: node}
+            exp_annotations:
+              summary: "node_exporter не отдаёт node_uname_info 30 минут"
+              description: "Цель up, но характерной метрики node_exporter нет: пустой коллектор или чужой экспортёр на порту 9100."

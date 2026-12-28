@@ -1,0 +1,90 @@
+groups:
+  - name: kcm-pg
+    interval: 30s
+    rules:
+      - alert: KcmPgDown
+        expr: pg_up == 0
+        for: 2m
+        labels: {severity: critical, category: db}
+        annotations:
+          summary: "СУБД недоступна ({{ $labels.instance }})"
+          description: "postgres_exporter не может подключиться к базе 2 минуты. Метрики мониторинга не пишутся."
+
+      # Имена метрик: в postgres_exporter v0.17.1 число сессий даёт
+      # pg_stat_database_numbackends (коллектор stat_database, включён по умолчанию),
+      # а max_connections — pg_settings_max_connections (settings-метрики, включены по
+      # умолчанию, отключаются флагом --disable-settings-metrics).
+      # Метрики pg_stat_activity_count в v0.17.1 нет: это имя старого экспортёра 0.1x,
+      # правило на нём молчало бы вечно.
+      - alert: KcmPgConnectionSaturation
+        expr: |
+          sum by (instance, site, env) (pg_stat_database_numbackends)
+          / on(instance, site) pg_settings_max_connections > 0.80
+        for: 10m
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "Занято {{ $value | humanizePercentage }} подключений к СУБД"
+          description: "Число сессий близко к max_connections. Новые приложения могут получить too many clients."
+
+      - alert: KcmPgConnectionExhausted
+        expr: |
+          sum by (instance, site, env) (pg_stat_database_numbackends)
+          / on(instance, site) pg_settings_max_connections > 0.95
+        for: 5m
+        labels: {severity: critical, category: db}
+        annotations:
+          summary: "Подключения к СУБД почти исчерпаны ({{ $value | humanizePercentage }})"
+          description: "Свободных слотов практически нет: приложения начнут получать отказ подключения."
+
+      - alert: KcmPgDeadlocks
+        expr: increase(pg_stat_database_deadlocks[1h]) > 0
+        for: 15m
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "Взаимные блокировки в СУБД: {{ $value }} за час"
+          description: "База {{ $labels.datname }}: deadlock-и за час. Разобрать запросы-виновники."
+
+      # Агрегация по instance+site, а не sum() по всему: иначе у алерта не остаётся
+      # меток и его не погасить через inhibit_rules от KcmPgDown (equal: instance, site).
+      - alert: KcmPgCacheHitLow
+        expr: |
+          sum by (instance, site, env) (rate(pg_stat_database_blks_hit[10m]))
+          /
+          (sum by (instance, site, env) (rate(pg_stat_database_blks_hit[10m])) + sum by (instance, site, env) (rate(pg_stat_database_blks_read[10m])))
+          < 0.90
+        for: 30m
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "Низкий кэш-хит СУБД: {{ $value | humanizePercentage }}"
+          description: "Доля чтения из кэша ниже 90% полчаса — растёт нагрузка на диск. Проверить shared_buffers и рабочий набор."
+
+      # Коллектор postmaster выключен по умолчанию: нужен --collector.postmaster
+      # (или PG_EXPORTER_ENABLE_COLLECTOR... флаг) — см. REQUIRED-CONFIG.md.
+      - alert: KcmPgRestart
+        expr: changes(pg_postmaster_start_time_seconds[1h]) > 1
+        for: 5m
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "СУБД перезапускалась более одного раза за час"
+          description: "Проверить журнал PostgreSQL: аварийная остановка или обновление."
+
+      # Хранилище метрик — TimescaleDB. Норма: открытых (несжатых) чанков один-два
+      # (текущие сутки). Если их больше двух дольше 6 часов — не отрабатывает
+      # политика сжатия (job compression), база растёт быстрее плана.
+      - alert: KcmTsdbCompressionLag
+        expr: timescaledb_uncompressed_chunks > 2
+        for: 6h
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "Сжатие чанков TimescaleDB не успевает: {{ $labels.hypertable_name }}"
+          description: "Несжатых чанков {{ $value }} больше двух 6 часов. Проверить job сжатия и очередь фоновых задач."
+
+      # Приток измерен на стенде: около 20 ГБ в сутки. Порог 30 ГБ — начало выхода
+      # за план, при 153 ГБ диска это ещё не критично, но тренд видно заранее.
+      - alert: KcmTsdbGrowthHigh
+        expr: rate(timescaledb_hypertable_size_bytes[6h]) * 86400 > 30e9
+        for: 30m
+        labels: {severity: warning, category: db}
+        annotations:
+          summary: "Приток метрик выше плана: {{ $value | humanize }} в сутки"
+          description: "Рост гипертаблицы {{ $labels.hypertable_name }} больше 30 ГБ/сутки (план ~20). Проверить новые цели и кардинальность метрик."

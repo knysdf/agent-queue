@@ -1,0 +1,209 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    site: dc1
+    role: collector
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: node
+    static_configs:
+      - targets: ["172.24.9.48:9100"]
+      - targets: ["sim-node:9100"]
+        labels: {env: test, contour: sim, service: node, site: sim}
+  - job_name: zvirt
+    honor_labels: true
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    sample_limit: 100000
+    static_configs:
+      - targets: ['172.24.9.48:9190']
+  - job_name: blackbox-icmp
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets: ['172.24.9.1', '172.24.9.48', '172.24.9.136', '172.24.9.10', '172.24.9.11', '172.24.9.12']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.48:9115
+
+  - job_name: blackbox-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ['172.24.9.10:443', '172.24.9.48:22', '172.24.9.136:22', '172.24.9.48:9090', '172.24.9.136:9090']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.48:9115
+
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx_insecure]
+    static_configs:
+      - targets:
+          - https://172.24.9.48/
+          - https://172.24.9.136/
+          - https://172.24.9.48:9443/
+          - https://172.24.9.136:9443/
+          - https://172.24.9.10/ovirt-engine/api
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.48:9115
+
+  - job_name: snmp
+    metrics_path: /snmp
+    params:
+      module: [if_mib]
+    static_configs:
+      - targets: ['sim-snmpd:161']
+        labels:
+          service: snmp
+          env: test
+          contour: sim
+          site: sim
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.48:9116
+
+  - job_name: ipmi
+    metrics_path: /ipmi
+    params:
+      module: [default]
+    static_configs:
+      - targets: ['172.24.3.209']
+        labels:
+          service: ipmi
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.48:9290
+
+  - job_name: blackbox-ext-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx_insecure]
+    static_configs:
+      - targets:
+          - https://172.24.9.48/
+          - https://172.24.9.136/
+          - https://172.24.9.48:9443/
+          - https://172.24.9.136:9443/
+          - https://172.24.9.48:9444/
+          - https://172.24.9.136:9444/
+          - https://172.24.9.10/ovirt-engine/api
+        labels:
+          probe_point: grf
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.137:9115
+
+  - job_name: blackbox-ext-icmp
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets: ['172.24.9.1', '172.24.9.48', '172.24.9.136', '172.24.9.10']
+        labels:
+          probe_point: grf
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.24.9.137:9115
+
+  - job_name: synthetic
+    static_configs:
+      - targets: ['172.24.9.137:9201']
+        labels: {site: synth, contour: c1, env: test}
+      - targets: ['172.24.9.137:9202']
+        labels: {site: synth, contour: c2, env: test}
+      - targets: ['172.24.9.137:9203']
+        labels: {site: synth, contour: c3, env: test}
+      - targets: ['172.24.9.137:9204']
+        labels: {site: synth, contour: c4, env: test}
+
+  - job_name: sim-vmware
+    scrape_interval: 60s
+    scrape_timeout: 45s
+    static_configs:
+      - targets: ['172.24.9.48:9272']
+        labels: {env: test, contour: sim, service: vmware, site: sim}
+
+  - job_name: blackbox-ald-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ['sim-ald:53']
+        labels: {env: test, contour: sim, service: dns, site: sim}
+      - targets: ['sim-ald:88']
+        labels: {env: test, contour: sim, service: kerberos, site: sim}
+      - targets: ['sim-ald:389']
+        labels: {env: test, contour: sim, service: ldap, site: sim}
+      - targets: ['sim-ald:445']
+        labels: {env: test, contour: sim, service: smb, site: sim}
+      - targets: ['sim-ald:636']
+        labels: {env: test, contour: sim, service: ldaps, site: sim}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: __address__
+        replacement: 172.24.9.48:9115
+
+  - job_name: blackbox-ald-tls
+    metrics_path: /probe
+    params:
+      module: [tcp_connect_tls]
+    static_configs:
+      - targets: ['sim-ald:636']
+        labels: {env: test, contour: sim, service: ldaps, site: sim}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: __address__
+        replacement: 172.24.9.48:9115
+
+  - job_name: postgres
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels: {env: test, contour: kcm, service: postgres, site: dc1}

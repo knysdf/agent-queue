@@ -1,0 +1,12 @@
+# Версии бинарников и образов (локальный прогон на sds, 28.12.2026)
+promtool: promtool, version 3.12.0 (branch: HEAD, revision: 9f27dffc1f93ca23287972f632025879f2d1c658)
+prometheus: prometheus, version 3.12.0 (branch: HEAD, revision: 9f27dffc1f93ca23287972f632025879f2d1c658)
+alertmanager: alertmanager, version 0.35.1 (branch: HEAD, revision: cc2a702d3833dcdb115465827b2820cdef8a0a38)
+amtool: amtool, version 0.35.1 (branch: HEAD, revision: cc2a702d3833dcdb115465827b2820cdef8a0a38)
+docker images (локально проверенные):
+debian:12 grafana/grafana:13.3.2 postgres:17 prom/blackbox-exporter:v0.28.0 prometheuscommunity/ipmi-exporter:v1.10.0 prometheuscommunity/postgres-exporter:v0.17.1 prom/node-exporter:v1.9.0 prom/snmp-exporter:v0.29.0 timberio/vector:0.63.0-debian timescale/timescaledb:latest-pg17
+
+Версии стека на стенде (из конфигов/compose, доступ к стенду в этот момент отсутствует):
+  prometheus v3.16.0, alertmanager v0.35.1, grafana 13.3.2,
+  node_exporter v1.9.0, blackbox v0.28.0, snmp v0.29.0, ipmi v1.10.0,
+  postgres_exporter v0.17.1, vector 0.63.0-debian, timescaledb latest-pg17

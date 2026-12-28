@@ -1,0 +1,180 @@
+groups:
+  - name: kcm-hosts
+    interval: 30s
+    rules:
+      #
+      # Диск. Порог 15% на 10 минут — время, чтобы освободить место; 5% — уже отказ.
+      # Файловые системы tmpfs/overlay/squashfs исключены: у них нет смысла считать процент.
+      #
+      - alert: KcmDiskAlmostFull
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.15
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Мало места: {{ $labels.instance }} {{ $labels.mountpoint }}"
+          description: "Свободно {{ $value | humanizePercentage }}. Нужно освободить место или расширить том."
+
+      - alert: KcmDiskFull
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.05
+        for: 5m
+        labels: {severity: critical, category: hosts}
+        annotations:
+          summary: "Критически мало места: {{ $labels.instance }} {{ $labels.mountpoint }}"
+          description: "Свободно {{ $value | humanizePercentage }}. Возможна остановка записи WAL и БД."
+
+      - alert: KcmInodesLow
+        expr: (node_filesystem_files_free / node_filesystem_files) < 0.10
+        for: 15m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Мало inode: {{ $labels.instance }} {{ $labels.mountpoint }}"
+          description: "Свободно {{ $value | humanizePercentage }} inode. Проверить мелкие файлы и логи."
+
+      # Упреждение по тренду: срабатывает только если места уже меньше 30%,
+      # иначе на молодом стенде правило врёт на коротком окне.
+      - alert: KcmDiskFillSoon
+        expr: (predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}[6h], 24 * 3600) < 0) and ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.30)
+        for: 30m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Диск заполнится за сутки: {{ $labels.instance }} {{ $labels.mountpoint }}"
+          description: "При текущей скорости записи места не хватит в пределах 24 часов."
+
+      - alert: KcmFilesystemReadonly
+        expr: node_filesystem_readonly == 1
+        for: 5m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Файловая система только для чтения: {{ $labels.instance }} {{ $labels.mountpoint }}"
+          description: "Ядро перевело ФС в ro (ошибка диска или ФС). Запись на неё не идёт."
+
+      #
+      # Память и процессор. Для памяти используется MemAvailable, а не MemFree:
+      # свободная память в Linux почти всегда съедена кэшем и это нормально.
+      #
+      - alert: KcmMemoryHigh
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.90
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Высокое использование памяти: {{ $labels.instance }}"
+          description: "Занято {{ $value | humanizePercentage }} (MemAvailable). Возможен OOM-киллер."
+
+      - alert: KcmMemoryCritical
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.95
+        for: 5m
+        labels: {severity: critical, category: hosts}
+        annotations:
+          summary: "Память на исходе: {{ $labels.instance }}"
+          description: "Занято {{ $value | humanizePercentage }}. Вероятна остановка сервисов OOM-киллером."
+
+      - alert: KcmCpuHigh
+        expr: (1 - avg by (instance, site) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 0.90
+        for: 15m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Высокая загрузка CPU: {{ $labels.instance }}"
+          description: "Загрузка {{ $value | humanizePercentage }} за 15 минут."
+
+      # Сравнение с числом ядер, а не с абсолютным значением: порог одинаков для 4 и 32 vCPU.
+      - alert: KcmLoadHigh
+        # on(instance, site) обязателен: node_load5 несёт ещё job/contour/env, а count by()
+        # оставляет только instance+site — без on() серии не совпадают и правило молчит.
+        expr: (node_load5 / on(instance, site) count by (instance, site) (node_cpu_seconds_total{mode="idle"})) > 2
+        for: 15m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Высокий load average: {{ $labels.instance }}"
+          description: "Load5 / число ядер = {{ $value | humanize }} (порог 2). Процессы ждут CPU или диска."
+
+      - alert: KcmOomKilled
+        expr: increase(node_vmstat_oom_kill[1h]) > 0
+        for: 15m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "OOM-киллер убивал процессы: {{ $labels.instance }}"
+          description: "За час зафиксировано {{ $value }} срабатываний OOM. Проверить лимиты и потребление."
+
+      #
+      # Время. Источник — коллектор timex самого node_exporter (включён по умолчанию):
+      # так и задумано на проде (дашборд NTP в КЦМ-2 построен на node_timex_*).
+      # chrony_exporter в стеке нет, поэтому chrony_tracking_* не используем:
+      # правила KcmChronyNotSynced / KcmChronyOffset — в кандидатах (ALERTY.md).
+      #
+      - alert: KcmTimexNotSynced
+        expr: node_timex_sync_status == 0
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Системное время не синхронизировано: {{ $labels.instance }}"
+          description: "node_timex_sync_status = 0. Проверить chrony/systemd-timesyncd."
+
+      - alert: KcmTimexOffsetHigh
+        expr: abs(node_timex_offset_seconds) > 0.1
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Смещение часов: {{ $labels.instance }}"
+          description: "Смещение системного времени {{ printf \"%.3f\" $value }} с (порог 100 мс, node_timex_offset_seconds)."
+
+      # Кандидат: node_reboot_required в node_exporter 1.9.0 не существует (проверено по
+      # исходникам) — метрику даёт только textfile-скрипт по /var/run/reboot-required,
+      # а textfile-каталог у node_exporter не задан. Включать после настройки textfile.
+      # - alert: KcmRebootRequired
+      #   expr: node_reboot_required == 1
+      #   for: 1h
+      #   labels: {severity: warning, category: hosts}
+      #   annotations:
+      #     summary: "Требуется перезагрузка: {{ $labels.instance }}"
+      #     description: "После обновления ядра или пакетов требуется перезагрузка."
+
+      #
+      # Ресурсы ядра и лимиты.
+      #
+      - alert: KcmConntrackHigh
+        expr: (node_nf_conntrack_entries / node_nf_conntrack_entries_limit) > 0.90
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Почти исчерпана таблица conntrack: {{ $labels.instance }}"
+          description: "Занято {{ $value | humanizePercentage }}. При исчерпании новые соединения будут отбрасываться."
+
+      - alert: KcmFileDescriptorsHigh
+        expr: (node_filefd_allocated / node_filefd_maximum) > 0.90
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Мало файловых дескрипторов: {{ $labels.instance }}"
+          description: "Занято {{ $value | humanizePercentage }} от системного лимита."
+
+      - alert: KcmTextfileScrapeError
+        expr: node_textfile_scrape_error == 1
+        for: 10m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "node_exporter не читает textfile-метрики: {{ $labels.instance }}"
+          description: "Ошибка разбора .prom-файлов — метрики аудита и NTP могут пропасть."
+
+      # Только сервисы мониторинга: юнит в failed на рабочем хосте — повод показать,
+      # а не будить всех подряд. Метка юнита в node_exporter — name (не unit),
+      # а сам коллектор systemd выключен по умолчанию: нужен --collector.systemd.
+      - alert: KcmSystemdUnitFailed
+        expr: node_systemd_unit_state{state="failed", type="service", name=~"prometheus.*|alertmanager.*|grafana-server.*|postgresql.*|vector.*|node_exporter.*|snmp_exporter.*|ipmi_exporter.*|blackbox_exporter.*"} == 1
+        for: 10m
+        labels: {severity: critical, category: hosts}
+        annotations:
+          summary: "Служба в состоянии failed: {{ $labels.name }} ({{ $labels.instance }})"
+          description: "Юнит {{ $labels.name }} упал и не перезапустился (Restart= не спас). Смотреть journalctl -u {{ $labels.name }}."
+
+      # Физический линк. Берём node_network_info (коллектор netclass), а не node_network_up:
+      # up = 0 бывает и у интерфейсов в состоянии unknown (dummy, туннельные), что даёт
+      # ложные срабатывания. Условие «adminstate = up, а operstate = down» — это ровно
+      # «порт включён, линка нет». Виртуальные интерфейсы исключены; на хостах с
+      # несколькими NIC без линка сработает — поэтому warning и 15 минут.
+      - alert: KcmHostNetworkDown
+        expr: node_network_info{operstate="down", adminstate="up", device!~"lo|veth.*|docker.*|br-.*|virbr.*|tun.*|tap.*|vxlan.*|cali.*|bond.*|dummy.*"} == 1
+        for: 15m
+        labels: {severity: warning, category: hosts}
+        annotations:
+          summary: "Интерфейс без линка: {{ $labels.instance }} {{ $labels.device }}"
+          description: "operstate = down при adminstate = up более 15 минут: кабель, порт коммутатора или драйвер."

@@ -1,0 +1,166 @@
+{
+ "snapshot": "kcm-alerting",
+ "created_utc": "2026-12-28T02:00:48Z",
+ "created_msk": "2026-12-28 05:00 MSK",
+ "source_host": "sds (OpenClaw, 172.26.73.233)",
+ "project": "projects/kcm-exporters (workspace repo, коммитов нет — git SHA отсутствует; идентификация по sha256 файлов)",
+ "stack_versions_stand": {
+  "prometheus": "v3.16.0",
+  "alertmanager": "v0.35.1",
+  "grafana": "13.3.2",
+  "node_exporter": "v1.9.0",
+  "blackbox_exporter": "v0.28.0",
+  "snmp_exporter": "v0.29.0",
+  "ipmi_exporter": "v1.10.0",
+  "postgres_exporter": "v0.17.1",
+  "vector": "0.63.0-debian",
+  "timescaledb": "latest-pg17"
+ },
+ "local_verification_versions": {
+  "promtool": "3.12.0",
+  "prometheus": "3.12.0",
+  "alertmanager": "0.35.1",
+  "amtool": "0.35.1",
+  "grafana_image": "13.3.2"
+ },
+ "counts": {
+  "rule_groups": 7,
+  "rules": 67,
+  "unit_test_checks": 98,
+  "inhibit_pairs": 9,
+  "dashboards_provisioned": 11,
+  "dashboard_queries": 168
+ },
+ "rules_file_map": {
+  "kcm-platform.yml": "platform",
+  "kcm-nodata.yml": "nodata",
+  "kcm-hosts.yml": "hosts",
+  "kcm-probes.yml": "probes",
+  "kcm-pg.yml": "pg",
+  "kcm-hardware.yml": "hardware",
+  "kcm-virt.yml": "virt"
+ },
+ "stand_access": "НЕТ на момент слепка: нет маршрута в 172.24.9.0/24, ssh-мостик исключён владельцем (04:08 MSK). Стенд не выкладывался, /api/v1/rules и /api/v1/targets стенда в evidence отсутствуют.",
+ "files": [
+  {
+   "path": "ALERTY.md",
+   "bytes": 39582,
+   "sha256": "07c04e756a471bc83bfc6c2753d27cbc78be9ac590506d7c3b195333a16801cb"
+  },
+  {
+   "path": "REQUIRED-CONFIG.md",
+   "bytes": 10415,
+   "sha256": "3b5dffb964c210b00ec00c5bb4bb79eabb9ad8391b2a9862494a7148c6628afd"
+  },
+  {
+   "path": "alertmanager.test.yml",
+   "bytes": 6029,
+   "sha256": "48952c22a5624461b93aa0b294525f2dfeadfaa1bf61046863a02a890bae5ecc"
+  },
+  {
+   "path": "alertmanager.yml",
+   "bytes": 6075,
+   "sha256": "f8cc3b6bc1157cd09e26e563df91f276ed82b85514badec4c79461779f997094"
+  },
+  {
+   "path": "answers.md",
+   "bytes": 9978,
+   "sha256": "aec221b580ed3418c7c97e0e522e7bb01abd5cec1b68049cd4c3956e5243c3f5"
+  },
+  {
+   "path": "deploy_stand.sh",
+   "bytes": 5265,
+   "sha256": "21cf77c520a1883bc89944c2c56c481afe133d09d9d05a4ad389b0ecd919a129"
+  },
+  {
+   "path": "evidence/dashboards-live.log",
+   "bytes": 4539,
+   "sha256": "7f74acac38eccb16354ef2bf879c4b8339d1f5734ea73a4ce64e93241f1cb579"
+  },
+  {
+   "path": "evidence/delivery-results.md",
+   "bytes": 4183,
+   "sha256": "f92483edd34813dc298a53c16009318026f3b838c66d97674c93588c3620a7b3"
+  },
+  {
+   "path": "evidence/metric-samples.json",
+   "bytes": 8503,
+   "sha256": "a104be4e0ce94e3349f7b4b97bc5540ea315c403f9d8583f90e9c8f5cf8f7711"
+  },
+  {
+   "path": "evidence/rehearse_e2e.log",
+   "bytes": 3596,
+   "sha256": "1a0654adf2580f0be4e868fb1699b750320bc4c22e1bd5804e2884a591c8b13e"
+  },
+  {
+   "path": "evidence/test-results.txt",
+   "bytes": 2999,
+   "sha256": "929f449948f22dc8f458cccaa5d1f829ab7004dc4572047a0dae58d17ec1c5da"
+  },
+  {
+   "path": "evidence/verify_email_local.log",
+   "bytes": 1709,
+   "sha256": "93febafbe3371a4583ecc0532e09f4586021595d9aa04ebf117c4973b1908521"
+  },
+  {
+   "path": "evidence/versions.txt",
+   "bytes": 1222,
+   "sha256": "57cd00ba809b59077a8fa0f2017110def95f4c65de8c1d482be514fcb9dd8aab"
+  },
+  {
+   "path": "prometheus-collect.yml",
+   "bytes": 6360,
+   "sha256": "629c4757dd12d498719fd0134e4a7ebedfe73ef3f95d1e079dca0db39b70b4cd"
+  },
+  {
+   "path": "prometheus-fed.yml",
+   "bytes": 644,
+   "sha256": "a904fd15332705f6bf39f0ecafa5d60fc03484693328e2515d5ca2e7aa91b750"
+  },
+  {
+   "path": "rules/kcm-hardware.yml",
+   "bytes": 2955,
+   "sha256": "ad784bd48a2461c8bbe0cbbe72959bad3e0788794218c0ff0a25e0e2f4c0e190"
+  },
+  {
+   "path": "rules/kcm-hosts.yml",
+   "bytes": 11535,
+   "sha256": "92fbfc2e2c857dfcb19805a445a0d2e7d341498658ebaae530242828e87fe0ab"
+  },
+  {
+   "path": "rules/kcm-nodata.yml",
+   "bytes": 5021,
+   "sha256": "227672fbae8a9f409918096dac39ae7a750317401fee2b2ba6165d94d02b98bd"
+  },
+  {
+   "path": "rules/kcm-pg.yml",
+   "bytes": 5760,
+   "sha256": "be325ec07e0206c7bd312425fdad883be92aa64f8208bce20f12815799700972"
+  },
+  {
+   "path": "rules/kcm-platform.yml",
+   "bytes": 12848,
+   "sha256": "6446f4d82812e0cfdf7c880b9c888f274683df3aa229d2b5711fabe8fe28c42b"
+  },
+  {
+   "path": "rules/kcm-probes.yml",
+   "bytes": 3854,
+   "sha256": "f02c915defc4937be3fde9ec0931f04740ee347306906be56494e765bf4926f3"
+  },
+  {
+   "path": "rules/kcm-virt.yml",
+   "bytes": 1249,
+   "sha256": "481db8f87b16726e9b7ad7d9eeb5cb0621f19e258f73efd07bd39c369618c022"
+  },
+  {
+   "path": "suppression.md",
+   "bytes": 3326,
+   "sha256": "6b59b90cd570119cc19434300875d4b807f9f81fba0001a3569aa70303faf8d8"
+  },
+  {
+   "path": "tests.yml",
+   "bytes": 47739,
+   "sha256": "f230b00de7689ef90343640d8b8d4ea39e8e9dd095461a56bd5a54d5268f5b09"
+  }
+ ]
+}

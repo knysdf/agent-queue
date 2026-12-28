@@ -1,0 +1,53 @@
+groups:
+  - name: kcm-hardware
+    interval: 30s
+    rules:
+      #
+      # IPMI. ipmi_up выставляется по каждому коллектору отдельно:
+      # 0 у ipmi означает, что BMC не отдал сенсоры (недоступен, неверный пароль, завис).
+      #
+      - alert: KcmIpmiUnreachable
+        expr: ipmi_up == 0
+        for: 15m
+        labels: {severity: warning, category: hardware}
+        annotations:
+          summary: "BMC не отвечает: {{ $labels.instance }} (коллектор {{ $labels.collector }})"
+          description: "ipmi_up = 0 более 15 минут. Потерян контроль питания и сенсоров сервера."
+
+      # Значения state у ipmi_exporter: 0 — норма, 1 — warning, 2 — critical.
+      - alert: KcmIpmiSensorCritical
+        expr: ipmi_sensor_state == 2
+        for: 10m
+        labels: {severity: critical, category: hardware}
+        annotations:
+          summary: "Авария датчика: {{ $labels.instance }} — {{ $labels.name }}"
+          description: "Сенсор {{ $labels.name }} ({{ $labels.type }}) в критическом состоянии 10 минут."
+
+      - alert: KcmIpmiSensorWarning
+        expr: ipmi_sensor_state == 1
+        for: 30m
+        labels: {severity: warning, category: hardware}
+        annotations:
+          summary: "Предупреждение датчика: {{ $labels.instance }} — {{ $labels.name }}"
+          description: "Сенсор {{ $labels.name }} ({{ $labels.type }}) в состоянии warning полчаса."
+
+      #
+      # SNMP. Ноль PDU в ответе при up=1 означает, что экспортёр до устройства дошёл,
+      # но устройство не отдало данные (community, ACL, занятость CPU).
+      #
+      - alert: KcmSnmpNoPdus
+        expr: snmp_scrape_pdus_returned == 0
+        for: 15m
+        labels: {severity: warning, category: hardware}
+        annotations:
+          summary: "SNMP-устройство не отдаёт данные: {{ $labels.instance }}"
+          description: "snmp_scrape_pdus_returned = 0 более 15 минут ({{ $labels.desc }}). Проверить community/ACL на устройстве."
+
+      # Порт выключен административно — не алерт; порт с линком, но oper down — алерт.
+      - alert: KcmSnmpInterfaceDown
+        expr: (ifOperStatus == 2) and on(instance, ifIndex, site) (ifAdminStatus == 1)
+        for: 30m
+        labels: {severity: warning, category: hardware}
+        annotations:
+          summary: "Интерфейс устройства без линка: {{ $labels.instance }} ifIndex {{ $labels.ifIndex }}"
+          description: "ifOperStatus = down при ifAdminStatus = up более 30 минут ({{ $labels.desc }})."

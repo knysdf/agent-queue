@@ -1,0 +1,21 @@
+groups:
+  - name: kcm-virt
+    interval: 30s
+    rules:
+      # zvirt_exporter_not_ready = 1 — экспортёр не может получить данные из движка
+      # (движок недоступен, истёк токен, сломан URL). Это потеря мониторинга
+      # виртуализации, а не отказ самой виртуализации, поэтому warning.
+      - alert: KcmZvirtExporterNotReady
+        expr: zvirt_exporter_not_ready == 1
+        for: 15m
+        labels: {severity: warning, category: virt}
+        annotations:
+          summary: "Экспортёр zVirt не готов: {{ $labels.instance }}"
+          description: "zvirt_exporter_not_ready = 1 более 15 минут — метрики виртуализации не поступают."
+
+      # Кандидаты: значения метрик vmware_* зависят от версии экспортёра,
+      # включать после сверки на стенде (см. ALERTY.md, раздел «Кандидаты»).
+      # - alert: KcmZvirtHostDisconnected
+      #   expr: vmware_host_connection_state != 1
+      #   for: 15m
+      #   labels: {severity: critical, category: virt}

@@ -1,0 +1,215 @@
+groups:
+  - name: kcm-platform
+    interval: 30s
+    rules:
+      # Watchdog — всегда активный алерт. Маршрутизируется во внешний приёмник
+      # (dead-man switch): если он перестал приходить, сломан конвейер алертинга,
+      # а не «всё хорошо». Единственный способ заметить, что алертов просто нет.
+      - alert: KcmWatchdog
+        expr: vector(1)
+        labels:
+          severity: none
+          category: platform
+        annotations:
+          summary: "Watchdog: конвейер уведомлений жив"
+          description: "Постоянно активный алерт для внешнего приёмника. Пропал — ломать тревогу."
+
+      # Цель недоступна 5 минут — предупреждение; 30 минут — отказ.
+      # Два правила, чтобы не менять severity на лету: критическое гасит предупреждение
+      # через inhibit_rules (равные instance+job+site).
+      - alert: KcmScrapeFailed
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Цель {{ $labels.instance }} ({{ $labels.job }}) не опрашивается"
+          description: "Скрейп {{ $labels.job }} / {{ $labels.instance }} не проходит 5 минут (site {{ $labels.site }}). Проверить, жив ли экспортёр и сеть до него."
+
+      - alert: KcmScrapeFailedLong
+        expr: up == 0
+        for: 30m
+        labels:
+          severity: critical
+          category: platform
+        annotations:
+          summary: "Цель {{ $labels.instance }} ({{ $labels.job }}) недоступна 30 минут"
+          description: "Источник метрик не отвечает полчаса (site {{ $labels.site }}). Данные по объекту не поступают."
+
+      # Федерация не может забрать данные у коллектора — площадка ослепла.
+      - alert: KcmCollectorDown
+        expr: up{job=~"federate.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: platform
+        annotations:
+          summary: "Коллектор {{ $labels.instance }} не отдаёт федерацию"
+          description: "Федерация {{ $labels.job }} не может забрать метрики у {{ $labels.instance }} более 2 минут."
+
+      # Свежесть данных: метка времени последнего сэмпла node_exporter по площадке.
+      # Ловит случай «цели формально up, а данные не доезжают» (очередь федерации, сбой TSDB).
+      # Важно: без подзапроса правило не работает вообще. Порог 300 с равен lookback-дельте
+      # Prometheus (5 минут): как только сэмпл старше 5 минут, серия выпадает из выборки,
+      # выражение возвращает пусто и алерт не срабатывает. Подзапрос [30m:1m] держит
+      # последнюю метку времени 30 минут, поэтому условие становится истинным и живёт.
+      - alert: KcmDataStale
+        expr: time() - max by (site) (max_over_time(timestamp(node_time_seconds{env="prod"})[30m:1m])) > 300
+        for: 5m
+        labels:
+          severity: critical
+          category: platform
+        annotations:
+          summary: "Свежих метрик нет более 5 минут (site {{ $labels.site }})"
+          description: "Последний сэмпл node_time_seconds старше 5 минут. Смотреть коллектор и федерацию площадки."
+
+      # Медленный скрейп: цель отвечает дольше 10 секунд. У части джобов
+      # scrape_timeout 30 с (zvirt), поэтому 10 с — не «отказ», а приближение к
+      # таймауту: дальше начнутся пропуски сэмплов.
+      - alert: KcmScrapeSlow
+        expr: scrape_duration_seconds > 10
+        for: 15m
+        labels: {severity: warning, category: platform}
+        annotations:
+          summary: "Медленный скрейп: {{ $labels.job }} / {{ $labels.instance }} ({{ $value | humanize }} с)"
+          description: "Скрейп идёт дольше 10 секунд 15 минут. Проверить, тормозит экспортёр или сеть: приближение к scrape_timeout даёт пропуски сэмплов."
+
+      # Отброс сэмплов при скрейпе — то же событие ИБ, что «отказ приёма данных».
+      # Счётчики без меток, поэтому алерт без привязки к цели: смотреть журнал.
+      - alert: KcmScrapeSamplesRejected
+        expr: |
+          increase(prometheus_target_scrapes_sample_out_of_order_total[15m]) > 0
+          or increase(prometheus_target_scrapes_sample_duplicate_timestamp_total[15m]) > 0
+          or increase(prometheus_target_scrapes_sample_out_of_bounds_total[15m]) > 0
+        for: 10m
+        labels: {severity: warning, category: platform}
+        annotations:
+          summary: "Prometheus отбрасывает сэмплы при скрейпе"
+          description: "За 15 минут отклонены сэмплы: нарушение порядка, дубликаты метки времени или выход за границы. Смотреть журнал: Error on ingesting ... samples."
+
+      # Скрейп отклонён целиком: цель отдала больше сэмплов, чем sample_limit.
+      - alert: KcmScrapeSampleLimitHit
+        expr: increase(prometheus_target_scrapes_exceeded_sample_limit_total[15m]) > 0
+        for: 5m
+        labels: {severity: warning, category: platform}
+        annotations:
+          summary: "Цель упёрлась в sample_limit"
+          description: "Скрейп отклонён целиком: сэмплов больше, чем sample_limit в job. Проверить кардинальность метрик и лимит."
+
+      #
+      # Самодиагностика Prometheus.
+      #
+      - alert: KcmConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 10m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Конфигурация Prometheus не применилась ({{ $labels.instance }})"
+          description: "Последний reload завершился ошибкой, сервис работает на старой конфигурации. Смотреть журнал: Error reloading config."
+
+      - alert: KcmRuleEvalFailures
+        expr: increase(prometheus_rule_evaluation_failures_total[1h]) > 0
+        for: 10m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Ошибки вычисления правил на {{ $labels.instance }}"
+          description: "Правило {{ $labels.rule_group }} падает при вычислении — алерты по нему не работают. Смотреть Error evaluating rule в журнале."
+
+      - alert: KcmRuleIterationsMissed
+        expr: increase(prometheus_rule_group_iterations_missed_total[1h]) > 0
+        for: 10m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Не успевает вычислять правила ({{ $labels.instance }})"
+          description: "Итерации групп правил пропускаются — нагрузка на запросы слишком высокая ({{ $labels.rule_group }})."
+
+      - alert: KcmTsdbCompactionFailed
+        expr: increase(prometheus_tsdb_compactions_failed_total[1h]) > 0
+        for: 15m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Ошибка компактизации TSDB ({{ $labels.instance }})"
+          description: "Компактизация не прошла — растёт место на диске и число блоков."
+
+      - alert: KcmTsdbWalCorrupt
+        expr: prometheus_tsdb_wal_corruptions_total > 0
+        for: 5m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Повреждения WAL в TSDB ({{ $labels.instance }})"
+          description: "Зафиксированы повреждённые записи WAL — возможна потеря части сэмплов."
+
+      - alert: KcmPrometheusRestartLoop
+        expr: changes(process_start_time_seconds[1h]) > 1
+        for: 5m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Prometheus перезапускался более одного раза за час ({{ $labels.instance }})"
+          description: "Проверить причину: память, OOM, ошибка конфигурации."
+
+      #
+      # Alertmanager: без резерва и без доставки уведомления не уходят.
+      # Метрики появляются только после добавления job alertmanager в scrape_configs.
+      #
+      - alert: KcmAlertmanagerClusterDegraded
+        expr: alertmanager_cluster_members < 2
+        for: 10m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Кластер Alertmanager без резерва ({{ $labels.instance }})"
+          description: "В кластере {{ $value }} участник(ов) вместо двух. При отказе единственного узла уведомления прекратятся."
+
+      - alert: KcmAlertmanagerNotificationsFailing
+        expr: sum(rate(alertmanager_notifications_failed_total[10m])) > 0
+        for: 10m
+        labels:
+          severity: critical
+          category: platform
+        annotations:
+          summary: "Alertmanager не может доставить уведомления"
+          description: "Растёт alertmanager_notifications_failed_total — письма не уходят. Проверить SMTP и пароль (smtp_auth_password_file)."
+
+      - alert: KcmAlertmanagerNoData
+        expr: absent_over_time(alertmanager_cluster_members[30m])
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Метрик Alertmanager нет 30 минут"
+          description: "Либо в scrape_configs отсутствует job alertmanager, либо оба узла недоступны."
+
+      #
+      # Vector: доставка метрик в хранилище.
+      #
+      # В Vector 0.63.0 `internal_metrics` НЕ отдаёт `component_errors_total` —
+      # проверено на живом timberio/vector:0.63.0-debian, в том числе с падающим
+      # приёмником (есть только received/sent/buffer/utilization). Симптом
+      # «приёмник не справляется» — заполнение его буфера: события копятся,
+      # потом теряются, метрики не доходят до БД.
+      - alert: KcmVectorBufferSaturated
+        # Деление без on(): у обеих серий одинаковый набор меток (buffer_id, buffer_type,
+        # component_id, component_kind, component_type, stage, ...) — on() оставил бы
+        # только перечисленные метки и аннотации потеряли бы component_type.
+        expr: (vector_buffer_size_events / vector_buffer_max_size_events) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          category: apps
+        annotations:
+          summary: "Vector: буфер компонента {{ $labels.component_id }} заполнен"
+          description: "Заполнено {{ $value | humanizePercentage }} буфера ({{ $labels.component_type }}, stage={{ $labels.stage }}). Приёмник не успевает отдавать, события могут теряться."

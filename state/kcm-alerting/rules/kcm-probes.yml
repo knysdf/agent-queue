@@ -1,0 +1,65 @@
+# Доступность сервисов (blackbox). Два уровня:
+#  - по конкретной цели (warning, 15 минут) — «вот этот сервис не отвечает»;
+#  - по подсистеме (critical, 5 минут) — «в подсистеме не отвечает половина целей».
+# Второй уровень важнее: одна упавшая цель из 30 — это warning, а 15 из 30 — отказ подсистемы.
+# Критический алерт гасит предупреждения своей подсистемы через inhibit_rules
+# (равные contour + service).
+groups:
+  - name: kcm-probes
+    interval: 30s
+    rules:
+      - alert: KcmProbeFailed
+        expr: probe_success == 0
+        for: 15m
+        labels: {severity: warning, category: probes}
+        annotations:
+          summary: "Проба не проходит: {{ $labels.instance }} ({{ $labels.service }})"
+          description: "{{ $labels.desc }} — {{ $labels.service }} на {{ $labels.instance }} не отвечает 15 минут (подсистема {{ $labels.contour }}, site {{ $labels.site }})."
+
+      - alert: KcmServiceDown
+        expr: |
+          count by (contour, service, site, env) (probe_success == 0)
+          /
+          count by (contour, service, site, env) (probe_success)
+          >= 0.5
+        for: 5m
+        labels: {severity: critical, category: probes}
+        annotations:
+          summary: "Подсистема {{ $labels.contour }}: недоступно {{ $value | humanizePercentage }} проверок {{ $labels.service }}"
+          description: "Не менее половины целей сервиса {{ $labels.service }} не отвечают 5 минут (site {{ $labels.site }}, env {{ $labels.env }}). Проверить площадку и сеть до подсистемы."
+
+      - alert: KcmServiceDegraded
+        expr: |
+          count by (contour, service, site, env) (probe_success == 0)
+          /
+          count by (contour, service, site, env) (probe_success)
+          >= 0.2
+        for: 15m
+        labels: {severity: warning, category: probes}
+        annotations:
+          summary: "Подсистема {{ $labels.contour }}: недоступно {{ $value | humanizePercentage }} проверок {{ $labels.service }}"
+          description: "Часть целей сервиса {{ $labels.service }} не отвечает 15 минут (site {{ $labels.site }})."
+
+      - alert: KcmSslCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 30 * 86400
+        for: 1h
+        labels: {severity: warning, category: probes}
+        annotations:
+          summary: "Сертификат истекает через {{ $value | humanizeDuration }}: {{ $labels.instance }}"
+          description: "Пора продлить сертификат ({{ $labels.service }}, подсистема {{ $labels.contour }})."
+
+      - alert: KcmSslCertExpiring
+        expr: probe_ssl_earliest_cert_expiry - time() < 7 * 86400
+        for: 1h
+        labels: {severity: critical, category: probes}
+        annotations:
+          summary: "Сертификат истекает через {{ $value | humanizeDuration }}: {{ $labels.instance }}"
+          description: "Менее 7 суток до истечения. Отказ TLS-доступа, если не заменить."
+
+      - alert: KcmDnsProbeFailed
+        expr: probe_dns_query_succeeded == 0
+        for: 15m
+        labels: {severity: warning, category: probes}
+        annotations:
+          summary: "DNS-проверка не проходит: {{ $labels.instance }}"
+          description: "Резолвер {{ $labels.instance }} не отвечает на проверочный запрос ({{ $labels.desc }})."
