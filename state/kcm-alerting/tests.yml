@@ -60,6 +60,13 @@ tests:
     input_series:
       - series: 'alertmanager_cluster_members{instance="am-1:9093"}'
         values: '1 1 1 1 1 1 1 1 1 1 1 1 1'
+      - series: 'alertmanager_cluster_enabled{instance="am-1:9093"}'
+        values: '1 1 1 1 1 1 1 1 1 1 1 1 1'
+      # одиночный AM (кластер выключен) — правило молчит
+      - series: 'alertmanager_cluster_members{instance="am-solo:9093"}'
+        values: '1 1 1 1 1 1 1 1 1 1 1 1 1'
+      - series: 'alertmanager_cluster_enabled{instance="am-solo:9093"}'
+        values: '0 0 0 0 0 0 0 0 0 0 0 0 0'
     alert_rule_test:
       - eval_time: 12m
         alertname: KcmAlertmanagerClusterDegraded

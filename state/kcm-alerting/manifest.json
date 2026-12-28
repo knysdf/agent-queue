@@ -24,14 +24,13 @@
   "grafana_image": "13.3.2"
  },
  "counts": {
-  "rule_groups": 7,
   "rules": 69,
   "unit_test_checks": 102,
   "inhibit_pairs": 9,
   "dashboards_provisioned": 11,
   "dashboard_queries": 169,
   "rule_files": 7,
-  "groups_total": 8
+  "groups": 8
  },
  "rules_file_map": {
   "kcm-platform.yml": "platform",
@@ -46,8 +45,8 @@
  "files": [
   {
    "path": "ALERTY.md",
-   "bytes": 40062,
-   "sha256": "23a600fa5d2b24b2b4bf99fbba6e07861ae5ff2432735705b134341f3b32a269"
+   "bytes": 40521,
+   "sha256": "fab924d8f248538f61382534b822ba2c164d5f3f12632f864cd673b435720aa0"
   },
   {
    "path": "DEPLOY.md",
@@ -105,11 +104,6 @@
    "sha256": "86794cdd553f01fdfebf09b67ffb50d89d18dc1bc4a31a40bcbb7cfc3e10d226"
   },
   {
-   "path": "manifest.json",
-   "bytes": 6474,
-   "sha256": "685d475ae52c96b41b6ec2ce737d8bc60c791c5a5286bc3722bfefab7c01cb91"
-  },
-  {
    "path": "prometheus-collect.yml",
    "bytes": 6360,
    "sha256": "629c4757dd12d498719fd0134e4a7ebedfe73ef3f95d1e079dca0db39b70b4cd"
@@ -123,6 +117,11 @@
    "path": "review-response.md",
    "bytes": 7462,
    "sha256": "864a80d0c4abcf37ac2ee248fb676b47f6b9138654eb840c4b7233f27a1c6fce"
+  },
+  {
+   "path": "review-round2.md",
+   "bytes": 8114,
+   "sha256": "22b36144665921fb9651029541e5f4e2e4eddc44423b0067b21e272046048483"
   },
   {
    "path": "review.md",
@@ -151,8 +150,8 @@
   },
   {
    "path": "rules/kcm-platform.yml",
-   "bytes": 13786,
-   "sha256": "d6a6ee7accc4d856a25eb7ec295ef54e62d5c03adfa6703c397330ba644126c9"
+   "bytes": 14087,
+   "sha256": "7cb5bbc374de77512776d1e32f628540e1a7b92673aa046d3f884ac76dd0743f"
   },
   {
    "path": "rules/kcm-probes.yml",
@@ -166,8 +165,8 @@
   },
   {
    "path": "stand_kit/README.md",
-   "bytes": 5197,
-   "sha256": "43fcf497a4db7276abd13be0995e93162e653ac7d3a97aa782de9996fdf46ff1"
+   "bytes": 5980,
+   "sha256": "7b77d52291a31d5253ddf87f76be846bfccf12bc6994a3f5e1ec9b70b11d0314"
   },
   {
    "path": "stand_kit/alertmanager.stand.yml",
@@ -176,8 +175,8 @@
   },
   {
    "path": "stand_kit/apply_required_config.sh",
-   "bytes": 9419,
-   "sha256": "7aa52670d88bb426faa9e9c4cd25e542696131ff68246f6187f50c34379a9153"
+   "bytes": 9891,
+   "sha256": "8d65c92579c5ccb394d798927296ae734b0d72c90cf85e297d6ea7433a6ff8a5"
   },
   {
    "path": "stand_kit/snippets/fed_jobs.yml",
@@ -201,8 +200,8 @@
   },
   {
    "path": "tests.yml",
-   "bytes": 49829,
-   "sha256": "2f8f14f0e4ad01971914a2f5f09796a5b3253de5190672bdb4862e4215b52653"
+   "bytes": 50270,
+   "sha256": "c6738802e82ec624e5013c29d1f05253cb3d2bb736ff6600a5b8ff44e3b8b0f9"
   },
   {
    "path": "СОДЕРЖАНИЕ-КЦМ.md",
@@ -211,5 +210,6 @@
   }
  ],
  "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
- "updated_msk": "2026-12-28 05:35 MSK"
+ "updated_msk": "2026-12-28 05:37 MSK",
+ "self_reference_note": "manifest.json и evidence/* не входят в files (самоссылка); checksums.txt — список тех же files"
 }

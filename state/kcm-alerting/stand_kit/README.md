@@ -1,6 +1,6 @@
 # stand_kit — «сделать всё на стенде» одной командой
 
-Всё, что нужно для 68 правил, включая 7 REQUIRED-CONFIG и zVirt-проверку, собирается
+Всё, что нужно для 69 правил, включая 7 REQUIRED-CONFIG и zVirt-проверку, собирается
 в один прогон. Запускать **на mon1** (и отдельно на mon2 для его федерации) от root.
 
 ## 1. Что сделать (порядок)
@@ -19,7 +19,15 @@ bash alerting/check_stand_after_deploy.sh
 bash alerting/check_email_delivery_stand.sh
 ```
 
-Для mon2: `--dir /opt/kcm --am-target am-2:9094` (свой AM и своя федерация).
+Для mon2: `--dir /opt/kcm --am-target am-2:9093` — контейнер (`am-2`) и URL reload
+(`http://127.0.0.1:9093`) берутся из `--am-target`; при необходимости явно:
+`--am-container am-2 --am-url http://127.0.0.1:9093`. 9094 — cluster-порт, его не скрейпят.
+
+Ожидаемое поведение: если AM один (нет второго узла в кластере), после выкладки
+`KcmAlertmanagerClusterDegraded` (`cluster_members < 2 and cluster_enabled == 1`) будет
+висеть warning — это не поломка, а «нет резерва»; правило молчит при выключенном
+кластере (`cluster_enabled == 0`). `check_stand_after_deploy.sh` печатает число пиров
+в разделе AM и не считает одиночный AM за NO-GO.
 
 ## 2. Что делает скрипт
 
@@ -40,7 +48,7 @@ bash alerting/check_email_delivery_stand.sh
 
 ## 2b. Приёмка после выкладки
 
-`alerting/check_stand_after_deploy.sh` (только чтение): Prometheus готов → 68 правил / 8 групп /
+`alerting/check_stand_after_deploy.sh` (только чтение): Prometheus готов → 69 правил / 8 групп /
 0 ошибок вычисления → обязательные метрики (job alertmanager, job vector, postmaster, systemd,
 textfile, AM reload, vector buffer) → цели с `up==0` (информационно) → Alertmanager здоров,
 кластер, маршрут watchdog → наличие `zvirt_exporter_not_ready` → Grafana (health + число

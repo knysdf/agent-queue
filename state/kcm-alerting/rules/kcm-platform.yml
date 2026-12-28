@@ -178,7 +178,9 @@ groups:
       # Метрики появляются только после добавления job alertmanager в scrape_configs.
       #
       - alert: KcmAlertmanagerClusterDegraded
-        expr: alertmanager_cluster_members < 2
+        # cluster_enabled == 1: одиночный AM (кластер выключен) резерва не имеет по
+        # построению и не должен шуметь — правило про кластер из 2+ узлов.
+        expr: alertmanager_cluster_members < 2 and on(instance) alertmanager_cluster_enabled == 1
         for: 10m
         labels:
           severity: warning

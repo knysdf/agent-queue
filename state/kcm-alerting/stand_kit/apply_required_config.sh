@@ -3,18 +3,23 @@
 # Запускать НА mon1 (и отдельно на mon2 для его федерации) от root.
 # Идемпотентно, с бэкапом и откатом при ошибке reload. Ничего не удаляет без копии.
 #
-#   bash apply_required_config.sh [--apply] [--am-target am-1:9093] [--dir /opt/kcm]
+#   bash apply_required_config.sh [--apply] [--dir /opt/kcm] [--am-target am-1:9093]
+#                                  [--am-container am-1] [--am-url http://127.0.0.1:9093]
 #
 # Без --apply печатает, что сделает (dry-run). С --apply — делает.
 set -u
 
 APPLY=0
 AM_TARGET="am-1:9093"
+AM_CONTAINER=""
+AM_URL=""
 KCM_DIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) APPLY=1 ;;
     --am-target) AM_TARGET="$2"; shift ;;
+    --am-container) AM_CONTAINER="$2"; shift ;;
+    --am-url) AM_URL="$2"; shift ;;
     --dir) KCM_DIR="$2"; shift ;;
     -h|--help) sed -n '1,12p' "$0"; exit 0 ;;
     *) echo "неизвестный аргумент: $1"; exit 2 ;;
@@ -24,6 +29,10 @@ done
 
 say()  { printf '%s\n' "$*"; }
 run()  { if [ "$APPLY" = 1 ]; then eval "$@"; else say "  [dry] $*"; fi; }
+
+# если не заданы явно — берём из --am-target (am-2:9093 -> контейнер am-2, URL на 127.0.0.1:9093)
+[ -n "$AM_URL" ] || AM_URL="http://127.0.0.1:${AM_TARGET##*:}"
+[ -n "$AM_CONTAINER" ] || AM_CONTAINER="${AM_TARGET%%:*}"
 
 # --- где лежит проект compose ---
 if [ -z "$KCM_DIR" ]; then
@@ -179,10 +188,10 @@ if [ -f "$STAND_AM" ] && [ -f "$AM_CFG" ]; then
     say "  уже установлена"
   elif [ "$APPLY" = 1 ]; then
     cp -a "$STAND_AM" "$AM_CFG"
-    if docker exec am-1 amtool --no-version-check check-config /etc/alertmanager/alertmanager.yml >/dev/null 2>&1; then
-      say "  config ok (amtool в am-1)"
-      curl -fsS -X POST http://127.0.0.1:9093/-/reload >/dev/null 2>&1 && say "  reload AM ok" || {
-        say "  AM reload FAILED — откат"; cp -a "$BACKUP/alertmanager.yml" "$AM_CFG"; curl -fsS -X POST http://127.0.0.1:9093/-/reload >/dev/null 2>&1 || true; }
+    if docker exec "$AM_CONTAINER" amtool --no-version-check check-config /etc/alertmanager/alertmanager.yml >/dev/null 2>&1; then
+      say "  config ok (amtool в $AM_CONTAINER)"
+      curl -fsS -X POST "$AM_URL/-/reload" >/dev/null 2>&1 && say "  reload AM ok ($AM_URL)" || {
+        say "  AM reload FAILED ($AM_URL) — откат"; cp -a "$BACKUP/alertmanager.yml" "$AM_CFG"; curl -fsS -X POST "$AM_URL/-/reload" >/dev/null 2>&1 || true; }
     else
       say "  amtool FAILED — откат"; cp -a "$BACKUP/alertmanager.yml" "$AM_CFG"
     fi

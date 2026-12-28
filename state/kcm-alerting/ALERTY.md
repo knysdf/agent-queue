@@ -175,6 +175,11 @@
 | `KcmAlertmanagerNoData` | warning | — | `absent_over_time(alertmanager_cluster_members[30m])` | Метрик Alertmanager нет 30 минут |
 | `KcmVectorBufferSaturated` | warning | 10m | `(vector_buffer_size_events / vector_buffer_max_size_events) > 0.8` | Vector: буфер компонента {{ $labels.component_id }} заполнен |
 
+**Про `KcmDataStale`:** правило смотрит `timestamp(node_time_seconds)` в окне 30 минут и
+гаснет примерно через 15 минут после последнего сэмпла (lookback 5m + окно). Если ряд
+исчез совсем (а не «застыл»), дальше срабатывает `KcmNoData*` (30 минут) — это страховка
+на конфигурационную аварию.
+
 ### `kcm-probes.yml`
 
 | Правило | Severity | for | Условие | Что значит |
