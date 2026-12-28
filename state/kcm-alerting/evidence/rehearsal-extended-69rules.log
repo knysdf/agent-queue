@@ -1,0 +1,21 @@
+GO   Prometheus поднялся                                              19091
+GO   Alertmanager поднялся                                            19096
+
+— ждём до 17 минут: самые длинные for = 15m —
+GO   все ожидаемые алерты firing (28)                                 все на месте
+  firing: KcmAlertmanagerClusterDegraded, KcmAlertmanagerNotificationsFailing, KcmCollectorDown, KcmConntrackHigh, KcmCpuHigh, KcmDiskAlmostFull, KcmDiskFull, KcmDnsProbeFailed, KcmFileDescriptorsHigh, KcmFilesystemReadonly, KcmHostNetworkDown, KcmInodesLow, KcmIpmiSensorCritical, KcmIpmiUnreachable, KcmLoadHigh, KcmMemoryCritical, KcmMemoryHigh, KcmOomKilled, KcmPgConnectionExhausted, KcmPgConnectionSaturation, KcmPgDeadlocks, KcmProbeFailed, KcmScrapeFailed, KcmServiceDegraded, KcmServiceDown, KcmSnmpNoPdus, KcmSystemdUnitFailed, KcmTextfileScrapeError, KcmTimexNotSynced, KcmTimexOffsetHigh, KcmVectorBufferSaturated, KcmWatchdog, KcmZvirtExporterNotReady
+GO   группировка: DiskFull по h1 и h2 — одно письмо с двумя instance  писем DiskFull: 3
+GO   critical → oncall (7 правил)                                     []
+GO   warning → monitoring (10 правил)                                 []
+GO   critical не попал в общий ящик                                   
+GO   Watchdog → webhook                                               4 вызовов
+GO   KcmMemoryHigh подавлен KcmMemoryCritical                         inhibitedBy=['KcmMemoryCritical']
+GO   KcmPgConnectionSaturation подавлен KcmPgConnectionExhausted      inhibitedBy=['KcmPgConnectionExhausted']
+GO   KcmScrapeFailed подавлен KcmCollectorDown                        inhibitedBy=['KcmCollectorDown']
+GO   KcmProbeFailed подавлен KcmServiceDown                           inhibitedBy=['KcmServiceDown']
+GO   KcmServiceDegraded подавлен KcmServiceDown                       inhibitedBy=['KcmServiceDown']
+GO   KcmCollectorDown не подавлен                                     inhibitedBy=[]
+
+  писем: 46, webhook: 4
+
+итог: 14 из 14 проверок GO

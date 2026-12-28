@@ -9,7 +9,7 @@
 | Проверка | Чем | Результат |
 |---|---|---|
 | Синтаксис правил | `promtool check rules` (3.12.0) | 7 файлов, 69 правил, SUCCESS |
-| Логика правил | `promtool test rules` | SUCCESS, 102 проверок |
+| Логика правил | `promtool test rules` | SUCCESS, 102 проверки |
 | Конфиги Alertmanager | `amtool check-config` (0.35.1) | оба конфига SUCCESS, 9 inhibit, 4 receiver |
 | Маршруты | `amtool config routes test` | critical→oncall, warning→monitoring, env=test→monitoring-test |
 | Дашборды и конфиги | `python3 verify_offline.py` (с AMTOOL) | 11 из 11 GO: 33 JSON, 249 PromQL, 0 перекрытий, 0 правил без панели, 9 пар подавления в обоих конфигах |
@@ -19,6 +19,20 @@
 | Дашборды в живой Grafana | `python3 alerting/verify_dashboards_live.py` | 11 из 11 GO: 11 дашбордов в Grafana 13.3.2, 169 запросов без ошибок |
 | Выкладка на стенд | `deploy_stand.sh` (симуляция docker) | успех и откат работают |
 | Скрипты | `bash -n` | `deploy_stand.sh`, `check_email_delivery_stand.sh` |
+
+## Финальные прогоны (28.12 05:53 MSK, 69 правил)
+
+- `rehearse_e2e.py`: **17 из 17 GO** (8 групп / 69 правил загружены, 0 ошибок вычисления;
+  firing: CollectorDown, DiskFull, FilesystemReadonly, MemoryCritical, PgDown, ScrapeFailed,
+  Watchdog; маршрутизация critical→oncall, warning→monitoring; Watchdog→webhook 2 вызова;
+  подавление DiskAlmostFull←DiskFull, MemoryHigh←MemoryCritical; resolved-письма).
+- `rehearse_e2e_extended.py`: **14 из 14 GO** — 33 алерта firing (включая KcmLoadHigh,
+  KcmDnsProbeFailed, KcmVectorBufferSaturated, KcmAlertmanagerClusterDegraded), 46 писем,
+  4 webhook, группировка DiskFull по двум хостам, 5 пар подавления.
+- `verify_offline.py`: 11/11 GO (33 JSON, 249 PromQL, 0 перекрытий, 0 правил без панели).
+- `verify_dashboards_live.py`: 11/11 GO (Grafana 13.3.2, 169 запросов).
+
+Логи: `evidence/rehearsal-quick-69rules.log`, `evidence/rehearsal-extended-69rules.log`.
 
 ## Сквозной прогон: что именно проверено
 

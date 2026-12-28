@@ -1,50 +1,26 @@
-# Результаты независимо воспроизводимых прогонов (28.12.2026, sds)
+date: 2026-12-28 05:53 MSK
+promtool promtool, version 3.12.0 (branch: HEAD, revision: 9f27dffc1f93ca23287972f632025879f2d1c658)
 
-## promtool check rules alerting/rules/*.yml
+== promtool check rules
   SUCCESS: 5 rules found
   SUCCESS: 17 rules found
   SUCCESS: 12 rules found
   SUCCESS: 8 rules found
-  SUCCESS: 18 rules found
-  SUCCESS: 6 rules found
+  SUCCESS: 19 rules found
+  SUCCESS: 7 rules found
   SUCCESS: 1 rules found
 
-## promtool test rules alerting/tests/rules_test.yml
+== promtool test rules
   SUCCESS
 
 
-## amtool check-config (оба конфига AM 0.35.1)
- - 0 templates
-
- - 0 templates
-
-
-## verify_offline.py (AMTOOL=0.35.1)
-GO   правила: promtool check rules                        7 файлов, 7 SUCCESS
-GO   правила: promtool test rules                         SUCCESS
-GO   alertmanager: check-config alertmanager.test.yml     Checking 'alerting/alertmanager/alertmanager.test.yml'  SUCCESS
-GO   alertmanager: check-config alertmanager.yml          Checking 'alerting/alertmanager/alertmanager.yml'  SUCCESS
-GO   alertmanager: подавление alertmanager.test.yml       9 пар, критическое не гасится предупреждением
-GO   alertmanager: подавление alertmanager.yml            9 пар, критическое не гасится предупреждением
-GO   дашборды: JSON разбирается                           33 файлов
-GO   дашборды: панели не перекрываются                    0 перекрытий
-GO   дашборды: uid уникальны                              20 uid
-GO   дашборды: PromQL синтаксис                           248 запросов
-GO   правила: метрики есть на дашбордах                   0 правил без панели
-итог: 11 из 11 проверок GO
-
-## verify_email_local.py (настоящий AM 0.35.1, встроенный SMTP-приёмник)
-GO   в письме есть подстановка меток (dc1, sti)                   
-GO   env=test → отдельный ящик                                    [FIRING:1] KcmProbeFailed sim warning sim (probes test srv1 node)
-GO   Watchdog → webhook                                           вызовов webhook: 1
-GO   resolved-уведомление после снятия алерта                     [RESOLVED] KcmServiceDegraded (dc1, na)
-
-  писем получено: 5, webhook-вызовов: 1
-   → oncall@polysys.cbr.loc | [CRITICAL] KcmDiskFull (dc1, na)
-   → monitoring@polysys.cbr.loc | [FIRING] KcmDiskAlmostFull (dc1, sti)
-   → monitoring-test@polysys.cbr.loc | [FIRING:1] KcmProbeFailed sim warning sim (probes test srv1 node)
-   → monitoring@polysys.cbr.loc | [FIRING] KcmServiceDegraded (dc1, na)
-   → monitoring@polysys.cbr.loc | [RESOLVED] KcmServiceDegraded (dc1, na)
-GO   smtp_auth_password_file: пароль взят из файла                механизм PLAIN, пользователь alertmanager
-
-итог: 11 из 11 проверок GO
+== amtool check-config
+Checking 'alerting/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+Checking 'alerting/alertmanager/alertmanager.test.yml'  SUCCESS
+Found:
+ - global config
+Checking 'alerting/stand_kit/alertmanager.stand.yml'  SUCCESS
+Found:
+ - global config

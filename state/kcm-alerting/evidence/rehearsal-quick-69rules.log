@@ -1,0 +1,42 @@
+GO   Prometheus поднялся                                            127.0.0.1:19090
+GO   Alertmanager поднялся                                          127.0.0.1:19095
+GO   правила загружены: 8 групп / 69 правил (7 файлов)              групп 8, правил 69
+GO   ни одной ошибки вычисления (lastError пуст)                    0 ошибок
+
+— ждём срабатывания правил (for 2m/5m) —
+GO   Prometheus: все ожидаемые алерты firing                        
+  firing: KcmCollectorDown, KcmDiskFull, KcmFilesystemReadonly, KcmMemoryCritical, KcmPgDown, KcmScrapeFailed, KcmWatchdog
+GO   critical → oncall: DiskFull / MemoryCritical / PgDown / CollectorDown 
+GO   warning → monitoring: FilesystemReadonly                       
+GO   critical не ушёл в общий ящик                                  
+GO   Watchdog → webhook                                             вызовов: 2
+GO   Watchdog не ушёл письмом                                       
+
+— ждём 10 минут: проверяем подавление (inhibition) —
+GO   KcmDiskFull подавляет KcmDiskAlmostFull                        inhibitedBy=['KcmDiskFull']
+GO   письма по KcmDiskAlmostFull нет                                
+GO   KcmMemoryCritical подавляет KcmMemoryHigh                      inhibitedBy=['KcmMemoryCritical']
+GO   письма по KcmMemoryHigh нет                                    
+GO   KcmCollectorDown НЕ подавлен (критическое не гасим предупреждением) inhibitedBy=[]
+
+— «лечим» метрики, ждём resolved —
+GO   resolved-письмо по KcmDiskFull (oncall)                        
+GO   resolved-письмо по KcmFilesystemReadonly (monitoring)          
+
+  писем: 14, webhook: 3
+   → monitoring@polysys.cbr.loc | [FIRING] KcmAlertmanagerNoData (, )
+   → monitoring@polysys.cbr.loc | [RESOLVED] KcmAlertmanagerNoData (, )
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmPgDown (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmCollectorDown (dc1, )
+   → monitoring@polysys.cbr.loc | [FIRING] KcmFilesystemReadonly (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmDiskFull (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmMemoryCritical (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmPgDown (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmCollectorDown (dc1, )
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmDiskFull (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmMemoryCritical (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmDiskFull (dc1, na)
+   → monitoring@polysys.cbr.loc | [RESOLVED] KcmFilesystemReadonly (dc1, na)
+   → oncall@polysys.cbr.loc | [CRITICAL] KcmMemoryCritical (dc1, na)
+
+итог: 17 из 17 проверок GO

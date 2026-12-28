@@ -65,8 +65,8 @@
   },
   {
    "path": "VERIFICATION.md",
-   "bytes": 10180,
-   "sha256": "5fccf4030e66572c2adb4f91b2453a2094f72b9a9beb674d73c022cb11b300a5"
+   "bytes": 11978,
+   "sha256": "9c976e5c6b1f834082b5cefc65135ecf1751314ea92982f85793a70b405e7393"
   },
   {
    "path": "alertmanager.test.yml",
@@ -82,6 +82,11 @@
    "path": "answers.md",
    "bytes": 9978,
    "sha256": "aec221b580ed3418c7c97e0e522e7bb01abd5cec1b68049cd4c3956e5243c3f5"
+  },
+  {
+   "path": "archive_audit.py",
+   "bytes": 4998,
+   "sha256": "ad83e0a924ffe2fb15195426fdf7cd2e3f184c76b0e2b99a41e9419641f7fd09"
   },
   {
    "path": "check_stand_after_deploy.sh",
@@ -112,6 +117,16 @@
    "path": "prometheus-fed.yml",
    "bytes": 644,
    "sha256": "a904fd15332705f6bf39f0ecafa5d60fc03484693328e2515d5ca2e7aa91b750"
+  },
+  {
+   "path": "rehearse_e2e.py",
+   "bytes": 15668,
+   "sha256": "39203d7658f2794c0d8a1ca1ab8aa9ea0e3b86e964b58bc42db87abd4ed47b28"
+  },
+  {
+   "path": "rehearse_e2e_extended.py",
+   "bytes": 17157,
+   "sha256": "3c9178eb0acb191aec01f049a667d8a194ad55e5679b00bc41a6380f486afc63"
   },
   {
    "path": "review-response.md",
@@ -210,6 +225,6 @@
   }
  ],
  "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
- "updated_msk": "2026-12-28 05:37 MSK",
+ "updated_msk": "2026-12-28 05:54 MSK",
  "self_reference_note": "manifest.json и evidence/* не входят в files (самоссылка); checksums.txt — список тех же files"
 }
