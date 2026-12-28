@@ -37,6 +37,8 @@ FED_CFG="$KCM_DIR/prometheus-fed/prometheus.yml"
 COMPOSE="$KCM_DIR/docker-compose.yml"
 VEC_CFG="$KCM_DIR/vector/vector.toml"
 NODE_DEFAULT="/etc/default/prometheus-node-exporter"
+NGINX_CFG="$KCM_DIR/nginx/nginx.conf"
+AM_CFG="$KCM_DIR/alertmanager/alertmanager.yml"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 TS="$(date +%Y%m%d-%H%M%S)"
@@ -55,7 +57,8 @@ fi
 # --- 1. правила ---
 say "== 1. правила: 7 kcm-*.yml + старые в бэкап"
 KIT_RULES="$HERE/../rules"
-if [ -d "$RULES_DIR" ] && [ -d "$KIT_RULES" ]; then
+if [ -d "$KIT_RULES" ]; then
+  run "mkdir -p '$RULES_DIR'"
   for f in "$KIT_RULES"/kcm-*.yml; do
     run "cp -a '$f' '$RULES_DIR/'"
   done
@@ -65,7 +68,7 @@ if [ -d "$RULES_DIR" ] && [ -d "$KIT_RULES" ]; then
     fi
   done
 else
-  say "  ВНИМАНИЕ: нет $RULES_DIR или $KIT_RULES — правила не копируются (сделайте deploy_stand.sh)"
+  say "  ВНИМАНИЕ: нет $KIT_RULES ($KIT_RULES) — правила не копируются (запустите из alerting/stand_kit/)"
 fi
 
 # --- 2. федерация: job alertmanager и vector ---
@@ -150,6 +153,22 @@ if [ -f "$NODE_DEFAULT" ]; then
   fi
 else
   say "  /etc/default/prometheus-node-exporter не найден — node_exporter не systemd-пакетом?"
+fi
+
+# --- 5a. nginx: приёмник для Watchdog (/ping на 8088) ---
+if [ -f "$NGINX_CFG" ] && ! grep -q "8088" "$NGINX_CFG" && [ -f "$HERE/snippets/nginx_ping.conf" ]; then
+  if [ "$APPLY" = 1 ]; then
+    python3 - "$NGINX_CFG" "$HERE/snippets/nginx_ping.conf" <<'PYNG'
+import sys
+cfg, p = sys.argv[1], sys.argv[2]
+s = open(cfg).read(); sn = open(p).read()
+i = s.rstrip().rfind('}')
+open(cfg, 'w').write(s[:i] + sn + s[i:])
+PYNG
+    (cd "$KCM_DIR" && docker compose -f "$COMPOSE" exec -T nginx nginx -s reload >/dev/null 2>&1 || true)
+  else
+    say "  [dry] добавить server 8088 /ping в $NGINX_CFG"
+  fi
 fi
 
 # --- 5b. Alertmanager: стендовая схема маршрутизации (mailpit) ---
