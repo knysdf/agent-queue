@@ -13,7 +13,7 @@
 
 ## Документы
 
-- `ALERTY.md` — концепция и каталог алертов: принципы, 68 правил, обоснование порогов, маршрутизация, внедрение по этапам, кандидаты; вход в `alerting/`.
+- `ALERTY.md` — концепция и каталог алертов: принципы, 69 правил, обоснование порогов, маршрутизация, внедрение по этапам, кандидаты; вход в `alerting/`.
 - `CONFIGS.md` — описание конфигов Prometheus-контура: назначение файлов и логика параметров.
 - `DEMO.md` — маршрут демонстрации на 10–12 минут, цифры и ответы на вопросы.
 - `INVENTORY.md` — что сделано, где лежит, и списки дашбордов: наше / взято у заказчика / сделано на основе их. Собирается `gen_inventory.py`.
@@ -30,7 +30,7 @@
 
 ## Каталоги
 
-- `alerting/` — алерты: `rules/` (68 правил), `tests/` (promtool), `alertmanager/` (маршрутизация прод + стенд), `REQUIRED-CONFIG.md`, `DEPLOY.md`, `EMAIL-DELIVERY.md`, `verify_email_local.py`, `rehearse_e2e.py`, `rehearse_e2e_extended.py`, `verify_dashboards_live.py`, `VERIFICATION.md`, `check_email_delivery_stand.sh`, `deploy_stand.sh`.
+- `alerting/` — алерты: `rules/` (69 правил), `tests/` (promtool), `alertmanager/` (маршрутизация прод + стенд), `REQUIRED-CONFIG.md`, `DEPLOY.md`, `EMAIL-DELIVERY.md`, `verify_email_local.py`, `rehearse_e2e.py`, `rehearse_e2e_extended.py`, `verify_dashboards_live.py`, `VERIFICATION.md`, `check_email_delivery_stand.sh`, `deploy_stand.sh`.
 - `alertmanager/` — пример маршрутизации Alertmanager: развод по severity и площадке, подавление warning при недоступной цели. Не установлен.
 - `blackbox/` — модули blackbox_exporter.
 - `configs/` — копии конфигов с mon1, собранные `collect_configs.sh` (секреты вырезаны). Появляется после первого запуска сбора.

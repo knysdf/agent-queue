@@ -5,8 +5,8 @@
 `alerting/alertmanager/alertmanager.yml`, тесты — в `alerting/tests/rules_test.yml`.
 
 Как выкладывать (включая то, что старый `kcm-alerts.yml` стенда надо убрать) —
-`alerting/DEPLOY.md`. Всё проверено машинно: `promtool check rules` — 68 правил, ошибок нет;
-`promtool test rules` — SUCCESS (100 проверок, все 68 правил, включая проверки
+`alerting/DEPLOY.md`. Всё проверено машинно: `promtool check rules` — 69 правил, ошибок нет;
+`promtool test rules` — SUCCESS (102 проверок, все 69 правил, включая проверки
 «не должно срабатывать»); `amtool check-config` — SUCCESS; маршруты прогнаны через
 `amtool config routes test`. Отдельно сверены имена метрик по исходникам тех версий
 экспортёров, что стоят на стенде, — что из этого вышло: `alerting/REQUIRED-CONFIG.md`.
@@ -72,7 +72,7 @@
 Информационные события (запуск сервиса, вход пользователя) в алерты не выносятся:
 они не требуют действия и остаются в РКЭ и журналах.
 
-## 4. Каталог: 68 правил в 7 файлах
+## 4. Каталог: 69 правил в 7 файлах
 
 | Файл | Правил | Что закрывает |
 |---|---|---|
@@ -185,6 +185,7 @@
 | `KcmSslCertExpiringSoon` | warning | 1h | `probe_ssl_earliest_cert_expiry - time() < 30 * 86400` | Сертификат истекает через {{ $value \| humanizeDuration }}: {{ $labels.instance }} |
 | `KcmSslCertExpiring` | critical | 1h | `probe_ssl_earliest_cert_expiry - time() < 7 * 86400` | Сертификат истекает через {{ $value \| humanizeDuration }}: {{ $labels.instance }} |
 | `KcmDnsProbeFailed` | warning | 15m | `probe_dns_query_succeeded == 0` | DNS-проверка не проходит: {{ $labels.instance }} |
+| `KcmDnsProbeSlow` | warning | 5m | `probe_dns_duration_seconds{phase="resolve"} > 1` | DNS отвечает медленно: {{ $labels.instance }} ({{ $value \| humanizeDuration }}) |
 
 ### `kcm-virt.yml`
 

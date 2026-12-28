@@ -6,7 +6,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `rules/kcm-platform.yml`, `kcm-nodata.yml`, `kcm-hosts.yml`, `kcm-probes.yml`, `kcm-pg.yml`, `kcm-hardware.yml`, `kcm-virt.yml` | 68 правил, 8 групп |
+| `rules/kcm-platform.yml`, `kcm-nodata.yml`, `kcm-hosts.yml`, `kcm-probes.yml`, `kcm-pg.yml`, `kcm-hardware.yml`, `kcm-virt.yml` | 69 правил, 8 групп |
 | `alertmanager/alertmanager.yml` | схема маршрутизации для прода (адреса — плейсхолдеры) |
 | `alertmanager/alertmanager.test.yml` | та же схема для стенда (SMTP → mailpit) |
 | `tests/rules_test.yml` | юнит-тесты правил |

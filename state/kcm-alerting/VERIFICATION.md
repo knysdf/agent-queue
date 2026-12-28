@@ -8,15 +8,15 @@
 
 | Проверка | Чем | Результат |
 |---|---|---|
-| Синтаксис правил | `promtool check rules` (3.12.0) | 7 файлов, 68 правил, SUCCESS |
-| Логика правил | `promtool test rules` | SUCCESS, 100 проверок |
+| Синтаксис правил | `promtool check rules` (3.12.0) | 7 файлов, 69 правил, SUCCESS |
+| Логика правил | `promtool test rules` | SUCCESS, 102 проверок |
 | Конфиги Alertmanager | `amtool check-config` (0.35.1) | оба конфига SUCCESS, 9 inhibit, 4 receiver |
 | Маршруты | `amtool config routes test` | critical→oncall, warning→monitoring, env=test→monitoring-test |
-| Дашборды и конфиги | `python3 verify_offline.py` (с AMTOOL) | 11 из 11 GO: 33 JSON, 248 PromQL, 0 перекрытий, 0 правил без панели, 9 пар подавления в обоих конфигах |
+| Дашборды и конфиги | `python3 verify_offline.py` (с AMTOOL) | 11 из 11 GO: 33 JSON, 249 PromQL, 0 перекрытий, 0 правил без панели, 9 пар подавления в обоих конфигах |
 | Письма (маршруты/шаблоны) | `python3 alerting/verify_email_local.py` | 11 из 11 GO |
 | Сквозной прогон правил → AM | `python3 alerting/rehearse_e2e.py` | 17 из 17 GO |
 | Расширенный прогон (33 правила) | `python3 alerting/rehearse_e2e_extended.py` | 14 из 14 GO |
-| Дашборды в живой Grafana | `python3 alerting/verify_dashboards_live.py` | 11 из 11 GO: 11 дашбордов в Grafana 13.3.2, 168 запросов без ошибок |
+| Дашборды в живой Grafana | `python3 alerting/verify_dashboards_live.py` | 11 из 11 GO: 11 дашбордов в Grafana 13.3.2, 169 запросов без ошибок |
 | Выкладка на стенд | `deploy_stand.sh` (симуляция docker) | успех и откат работают |
 | Скрипты | `bash -n` | `deploy_stand.sh`, `check_email_delivery_stand.sh` |
 
@@ -30,7 +30,7 @@
 
 Подтверждено (17/17 GO):
 
-- загружены 8 групп / 68 правил, `lastError` пуст;
+- загружены 8 групп / 69 правил, `lastError` пуст;
 - сработали (firing): `KcmDiskFull`, `KcmMemoryCritical`, `KcmFilesystemReadonly`,
   `KcmPgDown`, `KcmCollectorDown`, `KcmScrapeFailed`, `KcmWatchdog`;
 - письма: critical → `oncall@` (DiskFull, MemoryCritical, PgDown, CollectorDown),
@@ -70,7 +70,7 @@ timex/systemd/textfile/OOM/линк, СУБД, SNMP, IPMI, zVirt, Vector, Alertm
 `alerting/verify_dashboards_live.py` (нужен `sudo docker`):
 
 - поднимает локальный источник синтетических метрик и настоящий Prometheus;
-- прогоняет через `/api/v1/query` все 168 запросов панелей из 11 дашбордов
+- прогоняет через `/api/v1/query` все 169 запросов панелей из 11 дашбордов
   (`configs/grafana/provisioning/dashboards`), переменные шаблонов подставлены
   как `.*`: синтаксических ошибок 0, 83 запроса возвращают данные, 85 — пустые
   (панели под инциденты: `ALERTS`, упавшие цели, ALD-пробы, TimescaleDB);

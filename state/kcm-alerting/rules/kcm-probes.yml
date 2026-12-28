@@ -63,3 +63,13 @@ groups:
         annotations:
           summary: "DNS-проверка не проходит: {{ $labels.instance }}"
           description: "Резолвер {{ $labels.instance }} не отвечает на проверочный запрос ({{ $labels.desc }})."
+
+      # Из архива заказчика: DNSServerSlow — `probe_dns_duration_seconds{phase="resolve"} > 1`.
+      # Метрика проверена на blackbox_exporter 0.28.0 (фазы connect/request/resolve).
+      - alert: KcmDnsProbeSlow
+        expr: probe_dns_duration_seconds{phase="resolve"} > 1
+        for: 5m
+        labels: {severity: warning, category: probes}
+        annotations:
+          summary: "DNS отвечает медленно: {{ $labels.instance }} ({{ $value | humanizeDuration }})"
+          description: "Резолв на {{ $labels.instance }} дольше 1 секунды ({{ $labels.desc }}). Проверить резолвер и сеть до него."

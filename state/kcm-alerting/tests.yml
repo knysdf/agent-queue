@@ -554,6 +554,22 @@ tests:
 
   - interval: 1m
     input_series:
+      - series: 'probe_dns_duration_seconds{instance="10.0.0.53",phase="resolve",desc="dns1",site="dc1"}'
+        values: '0.2x10 1.5x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KcmDnsProbeSlow
+        exp_alerts: []            # 5 минут ещё не прошло
+      - eval_time: 18m
+        alertname: KcmDnsProbeSlow
+        exp_alerts:
+          - exp_labels: {severity: warning, category: probes, instance: "10.0.0.53", phase: resolve, desc: dns1, site: dc1}
+            exp_annotations:
+              summary: "DNS отвечает медленно: 10.0.0.53 (1.5s)"
+              description: "Резолв на 10.0.0.53 дольше 1 секунды (dns1). Проверить резолвер и сеть до него."
+
+  - interval: 1m
+    input_series:
       - series: 'probe_success{instance="srv9",service="ldap",contour="na",site="dc1",env="prod",desc="ldap srv9"}'
         values: '0x20'
     alert_rule_test:
