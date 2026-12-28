@@ -25,11 +25,13 @@
  },
  "counts": {
   "rule_groups": 7,
-  "rules": 67,
-  "unit_test_checks": 98,
+  "rules": 68,
+  "unit_test_checks": 100,
   "inhibit_pairs": 9,
   "dashboards_provisioned": 11,
-  "dashboard_queries": 168
+  "dashboard_queries": 168,
+  "rule_files": 7,
+  "groups_total": 8
  },
  "rules_file_map": {
   "kcm-platform.yml": "platform",
@@ -44,13 +46,28 @@
  "files": [
   {
    "path": "ALERTY.md",
-   "bytes": 39622,
-   "sha256": "a5493e72819509b9277683d0b0d1ac3a02da91043b26d19d9f871048e92ec162"
+   "bytes": 39874,
+   "sha256": "09465214aaf30231069c62db84f95ec678504b3bcb83ec872b8aad7d89c5b91f"
+  },
+  {
+   "path": "DEPLOY.md",
+   "bytes": 6377,
+   "sha256": "f8334a18ca8179bb0d040f073e23b1384b00a6930589350ced6ad62988b7d1a3"
+  },
+  {
+   "path": "README.md",
+   "bytes": 10488,
+   "sha256": "a5af22d0e2c5434544a981191107d7c78a5b9df15727ad39e9af524f426102f9"
   },
   {
    "path": "REQUIRED-CONFIG.md",
    "bytes": 10415,
-   "sha256": "3b5dffb964c210b00ec00c5bb4bb79eabb9ad8391b2a9862494a7148c6628afd"
+   "sha256": "0112a4c898da6ee449a7340b2b06b5fb3b2d8503f9444df772f30b042c86e5a7"
+  },
+  {
+   "path": "VERIFICATION.md",
+   "bytes": 10180,
+   "sha256": "a073c88efdf820830e35f4c1e790b7d26c91202dd2f2212589388769031d9b23"
   },
   {
    "path": "alertmanager.test.yml",
@@ -74,8 +91,8 @@
   },
   {
    "path": "manifest.json",
-   "bytes": 5108,
-   "sha256": "86385051f7701c9a303b7447ce28423837bbb52144ed4444aa806a3fb777288e"
+   "bytes": 4984,
+   "sha256": "5944f89fd40528a9319b0e3e16372c770e953223a2fe00111134ccc01f14f6ee"
   },
   {
    "path": "prometheus-collect.yml",
@@ -86,6 +103,11 @@
    "path": "prometheus-fed.yml",
    "bytes": 644,
    "sha256": "a904fd15332705f6bf39f0ecafa5d60fc03484693328e2515d5ca2e7aa91b750"
+  },
+  {
+   "path": "review-response.md",
+   "bytes": 7462,
+   "sha256": "864a80d0c4abcf37ac2ee248fb676b47f6b9138654eb840c4b7233f27a1c6fce"
   },
   {
    "path": "review.md",
@@ -114,8 +136,8 @@
   },
   {
    "path": "rules/kcm-platform.yml",
-   "bytes": 13221,
-   "sha256": "5c96790b75cfedbfc4b5a1486d5b99a7c7d10db59fa3cd2863bc8059e3b11700"
+   "bytes": 13786,
+   "sha256": "d6a6ee7accc4d856a25eb7ec295ef54e62d5c03adfa6703c397330ba644126c9"
   },
   {
    "path": "rules/kcm-probes.yml",
@@ -129,18 +151,28 @@
   },
   {
    "path": "stand_kit/README.md",
-   "bytes": 4101,
-   "sha256": "c90f1d9dd80601f2cb06cc3fa1b92690d0e84589d44447532ff575cc5b31bfbc"
+   "bytes": 4553,
+   "sha256": "3ca05a77e649c9dfb896dfc49548f527ebcfc768ce979f1e4ce439c8ab2c5390"
+  },
+  {
+   "path": "stand_kit/alertmanager.stand.yml",
+   "bytes": 6278,
+   "sha256": "61519f8650a0820416320d93ea678ad05722f28184ef5f38935adb737fbf52b3"
   },
   {
    "path": "stand_kit/apply_required_config.sh",
-   "bytes": 7508,
-   "sha256": "ebe4a1aa26d9e9ff6308496fbc9f1fbf122d7a832074188778f7efe37e66d1a1"
+   "bytes": 8698,
+   "sha256": "3b2cd966aa526c31c7c3d78099a7b7c6e2a6fe63f2e9436e4aa5d33eec0c88a4"
   },
   {
    "path": "stand_kit/snippets/fed_jobs.yml",
    "bytes": 361,
    "sha256": "fb2aca20ff705fff753d96298dfd1f8ae68de2a65ef4251873fbb52be2d9f427"
+  },
+  {
+   "path": "stand_kit/snippets/nginx_ping.conf",
+   "bytes": 425,
+   "sha256": "660f6a713e8a80a4f2b44921d0c4f2112663c9727064401f9360e675b7f0c402"
   },
   {
    "path": "stand_kit/snippets/vector_internal.toml",
@@ -154,10 +186,15 @@
   },
   {
    "path": "tests.yml",
-   "bytes": 47831,
-   "sha256": "152c3dec9900f04bf1a48f9aaedbae38c306379f21c21f99caabd04abd277681"
+   "bytes": 49032,
+   "sha256": "950740a6932c9331fcb34608cb5d9e5800c8aca0d8e531b520040e1b201191d1"
+  },
+  {
+   "path": "СОДЕРЖАНИЕ-КЦМ.md",
+   "bytes": 83714,
+   "sha256": "1303ca4d899de82923f44213bad424235cfdea713602b92ec53ea418b53c3fa0"
   }
  ],
  "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
- "updated_msk": "2026-12-28 05:13 MSK"
+ "updated_msk": "2026-12-28 05:23 MSK"
 }

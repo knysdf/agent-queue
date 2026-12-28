@@ -113,6 +113,16 @@ groups:
           summary: "Конфигурация Prometheus не применилась ({{ $labels.instance }})"
           description: "Последний reload завершился ошибкой, сервис работает на старой конфигурации. Смотреть журнал: Error reloading config."
 
+      - alert: KcmAlertmanagerReloadFailed
+        expr: alertmanager_config_last_reload_successful == 0
+        for: 10m
+        labels:
+          severity: warning
+          category: platform
+        annotations:
+          summary: "Конфигурация Alertmanager не применилась ({{ $labels.instance }})"
+          description: "Последний reload Alertmanager завершился ошибкой: маршруты/получатели остались старыми. Смотреть журнал amtool check-config и лог am."
+
       - alert: KcmRuleEvalFailures
         expr: increase(prometheus_rule_evaluation_failures_total[1h]) > 0
         for: 10m

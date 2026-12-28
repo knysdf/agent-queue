@@ -5,8 +5,8 @@
 `alerting/alertmanager/alertmanager.yml`, тесты — в `alerting/tests/rules_test.yml`.
 
 Как выкладывать (включая то, что старый `kcm-alerts.yml` стенда надо убрать) —
-`alerting/DEPLOY.md`. Всё проверено машинно: `promtool check rules` — 67 правил, ошибок нет;
-`promtool test rules` — SUCCESS (98 проверок, все 67 правил, включая проверки
+`alerting/DEPLOY.md`. Всё проверено машинно: `promtool check rules` — 68 правил, ошибок нет;
+`promtool test rules` — SUCCESS (100 проверок, все 68 правил, включая проверки
 «не должно срабатывать»); `amtool check-config` — SUCCESS; маршруты прогнаны через
 `amtool config routes test`. Отдельно сверены имена метрик по исходникам тех версий
 экспортёров, что стоят на стенде, — что из этого вышло: `alerting/REQUIRED-CONFIG.md`.
@@ -72,7 +72,7 @@
 Информационные события (запуск сервиса, вход пользователя) в алерты не выносятся:
 они не требуют действия и остаются в РКЭ и журналах.
 
-## 4. Каталог: 67 правил в 7 файлах
+## 4. Каталог: 68 правил в 7 файлах
 
 | Файл | Правил | Что закрывает |
 |---|---|---|
@@ -105,7 +105,7 @@
 |---|---|---|---|---|
 | `KcmDiskAlmostFull` | warning | 10m | `(node_filesystem_avail_bytes{fstype!~"tmpfs\|overlay\|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpf…` | Мало места: {{ $labels.instance }} {{ $labels.mountpoint }} |
 | `KcmDiskFull` | critical | 5m | `(node_filesystem_avail_bytes{fstype!~"tmpfs\|overlay\|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpf…` | Критически мало места: {{ $labels.instance }} {{ $labels.mountpoint }} |
-| `KcmInodesLow` | warning | 15m | `(node_filesystem_files_free / node_filesystem_files) < 0.10` | Мало inode: {{ $labels.instance }} {{ $labels.mountpoint }} |
+| `KcmInodesLow` | warning | 15m | `(node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs"}) < 0.10` | Мало inode: {{ $labels.instance }} {{ $labels.mountpoint }} |
 | `KcmDiskFillSoon` | warning | 30m | `(predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs\|overlay\|squashfs"}[6h], 24 * 3600) < 0) and ((…` | Диск заполнится за сутки: {{ $labels.instance }} {{ $labels.mountpoint }} |
 | `KcmFilesystemReadonly` | warning | 5m | `node_filesystem_readonly == 1` | Файловая система только для чтения: {{ $labels.instance }} {{ $labels.mountpoint }} |
 | `KcmMemoryHigh` | warning | 10m | `(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.90` | Высокое использование памяти: {{ $labels.instance }} |
@@ -159,11 +159,12 @@
 | `KcmScrapeFailed` | warning | 5m | `up == 0` | Цель {{ $labels.instance }} ({{ $labels.job }}) не опрашивается |
 | `KcmScrapeFailedLong` | critical | 30m | `up == 0` | Цель {{ $labels.instance }} ({{ $labels.job }}) недоступна 30 минут |
 | `KcmCollectorDown` | critical | 2m | `up{job=~"federate.*"} == 0` | Коллектор {{ $labels.instance }} не отдаёт федерацию |
-| `KcmDataStale` | critical | 5m | `time() - max by (site) (max_over_time(timestamp(node_time_seconds{env="prod"})[30m:1m])) > 300` | Свежих метрик нет более 5 минут (site {{ $labels.site }}) |
+| `KcmDataStale` | critical | 5m | `time() - max by (site) (max_over_time(timestamp(node_time_seconds)[30m:1m])) > 300` | Свежих метрик нет более 5 минут (site {{ $labels.site }}) |
 | `KcmScrapeSlow` | warning | 15m | `scrape_duration_seconds > 10` | Медленный скрейп: {{ $labels.job }} / {{ $labels.instance }} ({{ $value \| humanize }} с) |
 | `KcmScrapeSamplesRejected` | warning | 10m | `increase(prometheus_target_scrapes_sample_out_of_order_total[15m]) > 0 or increase(prometheus_target_scrape…` | Prometheus отбрасывает сэмплы при скрейпе |
 | `KcmScrapeSampleLimitHit` | warning | 5m | `increase(prometheus_target_scrapes_exceeded_sample_limit_total[15m]) > 0` | Цель упёрлась в sample_limit |
 | `KcmConfigReloadFailed` | warning | 10m | `prometheus_config_last_reload_successful == 0` | Конфигурация Prometheus не применилась ({{ $labels.instance }}) |
+| `KcmAlertmanagerReloadFailed` | warning | 10m | `alertmanager_config_last_reload_successful == 0` | Конфигурация Alertmanager не применилась ({{ $labels.instance }}) |
 | `KcmRuleEvalFailures` | warning | 10m | `increase(prometheus_rule_evaluation_failures_total[1h]) > 0` | Ошибки вычисления правил на {{ $labels.instance }} |
 | `KcmRuleIterationsMissed` | warning | 10m | `increase(prometheus_rule_group_iterations_missed_total[1h]) > 0` | Не успевает вычислять правила ({{ $labels.instance }}) |
 | `KcmTsdbCompactionFailed` | warning | 15m | `increase(prometheus_tsdb_compactions_failed_total[1h]) > 0` | Ошибка компактизации TSDB ({{ $labels.instance }}) |

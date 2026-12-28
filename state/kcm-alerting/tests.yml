@@ -361,6 +361,22 @@ tests:
 
   - interval: 1m
     input_series:
+      - series: 'alertmanager_config_last_reload_successful{instance="am-1:9093",site="dc1",env="prod"}'
+        values: '1 1 0x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: KcmAlertmanagerReloadFailed
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: KcmAlertmanagerReloadFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, category: platform, instance: "am-1:9093", site: dc1, env: prod}
+            exp_annotations:
+              summary: "Конфигурация Alertmanager не применилась (am-1:9093)"
+              description: "Последний reload Alertmanager завершился ошибкой: маршруты/получатели остались старыми. Смотреть журнал amtool check-config и лог am."
+
+  - interval: 1m
+    input_series:
       - series: 'prometheus_rule_group_iterations_missed_total{instance="dc1-fed:9090",rule_group="kcm-hosts"}'
         values: '0 0 3x20'
     alert_rule_test:
@@ -623,6 +639,11 @@ tests:
         values: '5x30'
       - series: 'node_filesystem_files{instance="h5",mountpoint="/var",fstype="ext4",site="dc1"}'
         values: '100x30'
+      # tmpfs/overlay не учитываются: иначе шум по контейнерам
+      - series: 'node_filesystem_files_free{instance="h5",mountpoint="/run",fstype="tmpfs",site="dc1"}'
+        values: '1x30'
+      - series: 'node_filesystem_files{instance="h5",mountpoint="/run",fstype="tmpfs",site="dc1"}'
+        values: '1000x30'
     alert_rule_test:
       - eval_time: 10m
         alertname: KcmInodesLow
