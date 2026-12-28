@@ -23,7 +23,8 @@ groups:
           description: "Свободно {{ $value | humanizePercentage }}. Возможна остановка записи WAL и БД."
 
       - alert: KcmInodesLow
-        expr: (node_filesystem_files_free / node_filesystem_files) < 0.10
+        # тот же фильтр fstype, что у правил диска: иначе tmpfs/overlay в контейнерах дают шум
+        expr: (node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs"}) < 0.10
         for: 15m
         labels: {severity: warning, category: hosts}
         annotations:

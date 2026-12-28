@@ -1,7 +1,7 @@
 {
  "snapshot": "kcm-alerting",
- "created_utc": "2026-12-28T02:00:48Z",
- "created_msk": "2026-12-28 05:00 MSK",
+ "created_utc": "2026-12-28T02:03:09Z",
+ "created_msk": "2026-12-28 05:03 MSK",
  "source_host": "sds (OpenClaw, 172.26.73.233)",
  "project": "projects/kcm-exporters (workspace repo, коммитов нет — git SHA отсутствует; идентификация по sha256 файлов)",
  "stack_versions_stand": {
@@ -44,8 +44,8 @@
  "files": [
   {
    "path": "ALERTY.md",
-   "bytes": 39582,
-   "sha256": "07c04e756a471bc83bfc6c2753d27cbc78be9ac590506d7c3b195333a16801cb"
+   "bytes": 39622,
+   "sha256": "a5493e72819509b9277683d0b0d1ac3a02da91043b26d19d9f871048e92ec162"
   },
   {
    "path": "REQUIRED-CONFIG.md",
@@ -73,39 +73,9 @@
    "sha256": "21cf77c520a1883bc89944c2c56c481afe133d09d9d05a4ad389b0ecd919a129"
   },
   {
-   "path": "evidence/dashboards-live.log",
-   "bytes": 4539,
-   "sha256": "7f74acac38eccb16354ef2bf879c4b8339d1f5734ea73a4ce64e93241f1cb579"
-  },
-  {
-   "path": "evidence/delivery-results.md",
-   "bytes": 4183,
-   "sha256": "f92483edd34813dc298a53c16009318026f3b838c66d97674c93588c3620a7b3"
-  },
-  {
-   "path": "evidence/metric-samples.json",
-   "bytes": 8503,
-   "sha256": "a104be4e0ce94e3349f7b4b97bc5540ea315c403f9d8583f90e9c8f5cf8f7711"
-  },
-  {
-   "path": "evidence/rehearse_e2e.log",
-   "bytes": 3596,
-   "sha256": "1a0654adf2580f0be4e868fb1699b750320bc4c22e1bd5804e2884a591c8b13e"
-  },
-  {
-   "path": "evidence/test-results.txt",
-   "bytes": 2999,
-   "sha256": "929f449948f22dc8f458cccaa5d1f829ab7004dc4572047a0dae58d17ec1c5da"
-  },
-  {
-   "path": "evidence/verify_email_local.log",
-   "bytes": 1709,
-   "sha256": "93febafbe3371a4583ecc0532e09f4586021595d9aa04ebf117c4973b1908521"
-  },
-  {
-   "path": "evidence/versions.txt",
-   "bytes": 1222,
-   "sha256": "57cd00ba809b59077a8fa0f2017110def95f4c65de8c1d482be514fcb9dd8aab"
+   "path": "manifest.json",
+   "bytes": 5108,
+   "sha256": "86385051f7701c9a303b7447ce28423837bbb52144ed4444aa806a3fb777288e"
   },
   {
    "path": "prometheus-collect.yml",
@@ -118,14 +88,19 @@
    "sha256": "a904fd15332705f6bf39f0ecafa5d60fc03484693328e2515d5ca2e7aa91b750"
   },
   {
+   "path": "review.md",
+   "bytes": 10230,
+   "sha256": "93649c413ce82b1c1f138915fb662d0d07a7f19ce3a734ed10303de743dc677f"
+  },
+  {
    "path": "rules/kcm-hardware.yml",
    "bytes": 2955,
    "sha256": "ad784bd48a2461c8bbe0cbbe72959bad3e0788794218c0ff0a25e0e2f4c0e190"
   },
   {
    "path": "rules/kcm-hosts.yml",
-   "bytes": 11535,
-   "sha256": "92fbfc2e2c857dfcb19805a445a0d2e7d341498658ebaae530242828e87fe0ab"
+   "bytes": 11748,
+   "sha256": "1b43dcca864628ad9ad05754cb368752397bb9f57484da75a883b16ea32598c5"
   },
   {
    "path": "rules/kcm-nodata.yml",
@@ -134,13 +109,13 @@
   },
   {
    "path": "rules/kcm-pg.yml",
-   "bytes": 5760,
-   "sha256": "be325ec07e0206c7bd312425fdad883be92aa64f8208bce20f12815799700972"
+   "bytes": 5779,
+   "sha256": "21dd80eb8839165dc7d9c66f26448b5b56a05860c70a78cba1ca8c7aada955a3"
   },
   {
    "path": "rules/kcm-platform.yml",
-   "bytes": 12848,
-   "sha256": "6446f4d82812e0cfdf7c880b9c888f274683df3aa229d2b5711fabe8fe28c42b"
+   "bytes": 13221,
+   "sha256": "5c96790b75cfedbfc4b5a1486d5b99a7c7d10db59fa3cd2863bc8059e3b11700"
   },
   {
    "path": "rules/kcm-probes.yml",
@@ -153,14 +128,36 @@
    "sha256": "481db8f87b16726e9b7ad7d9eeb5cb0621f19e258f73efd07bd39c369618c022"
   },
   {
+   "path": "stand_kit/README.md",
+   "bytes": 4101,
+   "sha256": "c90f1d9dd80601f2cb06cc3fa1b92690d0e84589d44447532ff575cc5b31bfbc"
+  },
+  {
+   "path": "stand_kit/apply_required_config.sh",
+   "bytes": 7508,
+   "sha256": "ebe4a1aa26d9e9ff6308496fbc9f1fbf122d7a832074188778f7efe37e66d1a1"
+  },
+  {
+   "path": "stand_kit/snippets/fed_jobs.yml",
+   "bytes": 361,
+   "sha256": "fb2aca20ff705fff753d96298dfd1f8ae68de2a65ef4251873fbb52be2d9f427"
+  },
+  {
+   "path": "stand_kit/snippets/vector_internal.toml",
+   "bytes": 468,
+   "sha256": "ec8f2f571a0d7ba553bcade2157a82ce0c58c2c352e17f68b82420b3b5c95e07"
+  },
+  {
    "path": "suppression.md",
    "bytes": 3326,
    "sha256": "6b59b90cd570119cc19434300875d4b807f9f81fba0001a3569aa70303faf8d8"
   },
   {
    "path": "tests.yml",
-   "bytes": 47739,
-   "sha256": "f230b00de7689ef90343640d8b8d4ea39e8e9dd095461a56bd5a54d5268f5b09"
+   "bytes": 47831,
+   "sha256": "152c3dec9900f04bf1a48f9aaedbae38c306379f21c21f99caabd04abd277681"
   }
- ]
+ ],
+ "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
+ "updated_msk": "2026-12-28 05:13 MSK"
 }

@@ -1,0 +1,9 @@
+  # --- добавлено из alerting/stand_kit (REQUIRED-CONFIG.md): метрики AM и Vector ---
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["am-1:9093"]
+        labels: {site: dc1, contour: na, env: prod}
+  - job_name: vector
+    static_configs:
+      - targets: ["vector:9598"]
+        labels: {site: dc1, contour: na, env: prod}

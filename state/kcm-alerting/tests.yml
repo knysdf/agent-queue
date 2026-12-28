@@ -328,7 +328,8 @@ tests:
 
   - interval: 1m
     input_series:
-      - series: 'node_time_seconds{instance="h1",site="dc1",env="prod"}'
+      # спецом без env: правило не должно зависеть от метки env
+      - series: 'node_time_seconds{instance="h1",site="dc1"}'
         values: '1000x10'
     alert_rule_test:
       - eval_time: 12m

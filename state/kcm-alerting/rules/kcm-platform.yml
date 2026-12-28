@@ -55,7 +55,10 @@ groups:
       # выражение возвращает пусто и алерт не срабатывает. Подзапрос [30m:1m] держит
       # последнюю метку времени 30 минут, поэтому условие становится истинным и живёт.
       - alert: KcmDataStale
-        expr: time() - max by (site) (max_over_time(timestamp(node_time_seconds{env="prod"})[30m:1m])) > 300
+        # Без фильтра env: на стенде/проде метка env есть не у всех целей (job node в
+        # collect.yml без labels), а фильтр по отсутствующей метке делает правило мёртвым.
+        # Свежесть считается по каждой площадке отдельно (max by site).
+        expr: time() - max by (site) (max_over_time(timestamp(node_time_seconds)[30m:1m])) > 300
         for: 5m
         labels:
           severity: critical

@@ -1,0 +1,11 @@
+
+# --- добавлено из alerting/stand_kit (REQUIRED-CONFIG.md, раздел 4) ---
+# Vector 0.63.0: метрики component_errors_total НЕТ; правило KcmVectorBufferSaturated
+# смотрит на заполнение буфера (vector_buffer_size_events / vector_buffer_max_size_events).
+[sources.internal_metrics]
+type = "internal_metrics"
+
+[sinks.prometheus]
+type = "prometheus_exporter"
+inputs = ["internal_metrics"]
+address = "0.0.0.0:9598"

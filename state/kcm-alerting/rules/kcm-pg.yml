@@ -19,7 +19,7 @@ groups:
       - alert: KcmPgConnectionSaturation
         expr: |
           sum by (instance, site, env) (pg_stat_database_numbackends)
-          / on(instance, site) pg_settings_max_connections > 0.80
+          / on(instance, site, env) pg_settings_max_connections > 0.80
         for: 10m
         labels: {severity: warning, category: db}
         annotations:
@@ -29,7 +29,7 @@ groups:
       - alert: KcmPgConnectionExhausted
         expr: |
           sum by (instance, site, env) (pg_stat_database_numbackends)
-          / on(instance, site) pg_settings_max_connections > 0.95
+          / on(instance, site, env) pg_settings_max_connections > 0.95
         for: 5m
         labels: {severity: critical, category: db}
         annotations:
@@ -44,8 +44,8 @@ groups:
           summary: "Взаимные блокировки в СУБД: {{ $value }} за час"
           description: "База {{ $labels.datname }}: deadlock-и за час. Разобрать запросы-виновники."
 
-      # Агрегация по instance+site, а не sum() по всему: иначе у алерта не остаётся
-      # меток и его не погасить через inhibit_rules от KcmPgDown (equal: instance, site).
+      # Агрегация по instance+site+env, а не sum() по всему: иначе у алерта не остаётся
+      # меток и его не погасить через inhibit_rules от KcmPgDown (equal: instance, site, env).
       - alert: KcmPgCacheHitLow
         expr: |
           sum by (instance, site, env) (rate(pg_stat_database_blks_hit[10m]))

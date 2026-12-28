@@ -143,10 +143,10 @@
 | Правило | Severity | for | Условие | Что значит |
 |---|---|---|---|---|
 | `KcmPgDown` | critical | 2m | `pg_up == 0` | СУБД недоступна ({{ $labels.instance }}) |
-| `KcmPgConnectionSaturation` | warning | 10m | `sum by (instance, site) (pg_stat_database_numbackends) / on(instance, site) pg_settings_max_connections > 0…` | Занято {{ $value \| humanizePercentage }} подключений к СУБД |
-| `KcmPgConnectionExhausted` | critical | 5m | `sum by (instance, site) (pg_stat_database_numbackends) / on(instance, site) pg_settings_max_connections > 0…` | Подключения к СУБД почти исчерпаны ({{ $value \| humanizePercentage }}) |
+| `KcmPgConnectionSaturation` | warning | 10m | `sum by (instance, site, env) (pg_stat_database_numbackends) / on(instance, site, env) pg_settings_max_connections > 0…` | Занято {{ $value \| humanizePercentage }} подключений к СУБД |
+| `KcmPgConnectionExhausted` | critical | 5m | `sum by (instance, site, env) (pg_stat_database_numbackends) / on(instance, site, env) pg_settings_max_connections > 0…` | Подключения к СУБД почти исчерпаны ({{ $value \| humanizePercentage }}) |
 | `KcmPgDeadlocks` | warning | 15m | `increase(pg_stat_database_deadlocks[1h]) > 0` | Взаимные блокировки в СУБД: {{ $value }} за час |
-| `KcmPgCacheHitLow` | warning | 30m | `sum by (instance, site) (rate(pg_stat_database_blks_hit[10m])) / (sum by (instance, site) (rate(pg_stat_dat…` | Низкий кэш-хит СУБД: {{ $value \| humanizePercentage }} |
+| `KcmPgCacheHitLow` | warning | 30m | `sum by (instance, site, env) (rate(pg_stat_database_blks_hit[10m])) / (sum by (instance, site, env) (rate(pg_stat_dat…` | Низкий кэш-хит СУБД: {{ $value \| humanizePercentage }} |
 | `KcmPgRestart` | warning | 5m | `changes(pg_postmaster_start_time_seconds[1h]) > 1` | СУБД перезапускалась более одного раза за час |
 | `KcmTsdbCompressionLag` | warning | 6h | `timescaledb_uncompressed_chunks > 2` | Сжатие чанков TimescaleDB не успевает: {{ $labels.hypertable_name }} |
 | `KcmTsdbGrowthHigh` | warning | 30m | `rate(timescaledb_hypertable_size_bytes[6h]) * 86400 > 30e9` | Приток метрик выше плана: {{ $value \| humanize }} в сутки |
@@ -286,8 +286,8 @@
   SMTP смотрит в `mailpit`, ящики на `@polysys.cbr.loc`: её можно выложить на стенд
   и прогнать маршруты/подавление вживую, не трогая прод-адреса.
 - Подавление работает только если у алерта есть метки, по которым сравниваем.
-  Поэтому агрегации в правилах сделаны `sum by (instance, site)` / `count by (...)`,
-  а не `sum()`: у `sum()` не остаётся меток, и `equal: [instance, site]` не совпадает
+  Поэтому агрегации в правилах сделаны `sum by (instance, site, env)` / `count by (...)`,
+  а не `sum()`: у `sum()` не остаётся меток, и `equal: [instance, site, env]` не совпадает
   никогда. Так было у `KcmPgCacheHitLow` — исправлено.
 
 ## 6.1. Что смотреть на дашбордах

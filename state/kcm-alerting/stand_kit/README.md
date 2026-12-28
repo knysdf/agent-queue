@@ -1,0 +1,64 @@
+# stand_kit — «сделать всё на стенде» одной командой
+
+Всё, что нужно для 67 правил, включая 7 REQUIRED-CONFIG и zVirt-проверку, собирается
+в один прогон. Запускать **на mon1** (и отдельно на mon2 для его федерации) от root.
+
+## 1. Что сделать (порядок)
+
+```bash
+# 1) положить на mon1 каталог alerting/ (из этого репо или из agent-queue/state/kcm-alerting)
+# 2) сначала посмотреть, что будет сделано (ничего не меняет):
+bash alerting/stand_kit/apply_required_config.sh --dir /opt/kcm
+
+# 3) выполнить (бэкап в /root/kcm-stand-backup-<ts>, откат при неудачном reload):
+bash alerting/stand_kit/apply_required_config.sh --apply --dir /opt/kcm
+
+# 4) проверки после:
+curl -s localhost:9091/api/v1/rules   | python3 -m json.tool | head -20
+curl -s localhost:9091/api/v1/targets | python3 -c 'import json,sys;d=json.load(sys.stdin);print([(t["labels"]["job"],t["health"]) for t in d["data"]["activeTargets"]])'
+curl -s http://127.0.0.1:9190/metrics | grep -i not_ready
+bash alerting/check_email_delivery_stand.sh
+```
+
+Для mon2: `--dir /opt/kcm --am-target am-2:9094` (свой AM и своя федерация).
+
+## 2. Что делает скрипт
+
+| Шаг | Действие | Бэкап |
+|---|---|---|
+| 0 | определяет каталог compose (`docker inspect dc1-fed`) | — |
+| 1 | копирует 7 `kcm-*.yml` в `<dir>/prometheus-fed/rules/`, старые `kcm-alerts.yml`/`stand.yml` — в бэкап | да |
+| 2 | дописывает в федерацию job `alertmanager` (`am-1:9093`) и job `vector` (`vector:9598`) | да |
+| 3 | дописывает в `vector.toml` источник `internal_metrics` + sink `prometheus_exporter:9598` | да |
+| 4 | добавляет `--collector.postmaster` сервису `postgres-exporter` в compose | да |
+| 5 | `--collector.systemd --collector.textfile.directory` в `/etc/default/prometheus-node-exporter` + restart | да |
+| 6 | `docker compose up -d postgres-exporter vector`, затем `POST :9091/-/reload`; при ошибке reload — откат | — |
+| 7 | печатает: число правил, серии `up{job="alertmanager"}`, `up{job="vector"}`, `pg_postmaster_start_time_seconds`, `node_systemd_unit_state` | — |
+
+Скрипт идемпотентен: повторный запуск не дублирует job'ы/секции.
+
+## 3. Чего скрипт НЕ делает (нужно руками)
+
+1. **zVirt** — метрика `zvirt_exporter_not_ready`: проверить
+   `curl -s http://127.0.0.1:9190/metrics | grep -i not_ready`. Если её нет (в нашем шиме
+   её точно нет — он отдаёт 502 при отказе), правило `KcmZvirtExporterNotReady` удалить
+   (оставить `KcmScrapeFailed`/`KcmNoDataZvirt`).
+2. **Alertmanager**: положить `alertmanager.yml` с реальными адресами и
+   `smtp_auth_password_file` (`0400`), `amtool check-config`, перезапуск am-1/am-2.
+   Нужен пароль приложения Yandex SMTP.
+3. **node_exporter** на хостах, где он не пакетом Debian (`/etc/default/prometheus-node-exporter`
+   отсутствует): добавить те же флаги в его unit/compose.
+4. **Проверка писем** — `alerting/check_email_delivery_stand.sh` (mailpit) и реальное письмо
+   во внешний ящик.
+
+## 4. Откат
+
+```bash
+B=/root/kcm-stand-backup-<ts>
+cp -a $B/prometheus.yml  /opt/kcm/prometheus-fed/prometheus.yml
+rm -rf /opt/kcm/prometheus-fed/rules && cp -a $B/rules /opt/kcm/prometheus-fed/rules
+cp -a $B/docker-compose.yml /opt/kcm/docker-compose.yml
+cp -a $B/vector.toml /opt/kcm/vector/vector.toml
+cp -a $B/alertmanager.yml /opt/kcm/alertmanager/alertmanager.yml
+curl -X POST http://127.0.0.1:9091/-/reload
+```
