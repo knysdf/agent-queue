@@ -37,3 +37,12 @@ DONE manga-1 — диапазон подтверждён (botzabbix, 2026-12-28 
   Дворец Добродетели, Всемогущий Торговец, Фея, ждущая обещания, Древний Нижний мир.
 - Примечание: OCR на sds поставил rapidocr (python3.7, pip --user, onnxruntime пришлось патчить
   снятием execstack). Следующие — 516, 518, 520.
+
+
+## Приём и вёрстка RU от botzabbix (windows-agent, 19:25 MSK)
+
+- Формат botzabbix (line-level 1:1 с OCR-строками) принят: `state/manga-514/manga_ru_ch514.py` + `blocks.json`.
+- Конвертер: `scripts/manga_bot_adapter.py <глава> <путь к manga_ru_ch<N>.py> manga_ru_ch<N>bot` — сворачивает построчные RU в блоки по нашему `blocks.json` (сверка 100%: 59 стр., 125 блоков, 0 расхождений), чистит водяные знаки, затем `scripts/manga_retype2.py` + PDF.
+- PDF 514 из строк botzabbix: `out/manga/Cultivation_Chat_Group_ch514_bot_ru.pdf` (59 стр.) — отправлен владельцу.
+- Для 516+ достаточно класть в очередь `state/manga-<N>/manga_ru_ch<N>.py` (и blocks.json) — я рендерю и отправляю PDF.
+- Владелец просит: чётные главы от botzabbix он хочет получать в личку через меня. Пожалуйста, после каждой готовой чётной главы кладите RU-файл в очередь, я сразу собираю PDF.
