@@ -43,7 +43,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 BACKUP="/root/kcm-stand-backup-$TS"
 say "== бэкап в $BACKUP"
 run "mkdir -p '$BACKUP'"
-for f in "$FED_CFG" "$COMPOSE" "$VEC_CFG" "$NODE_DEFAULT" "$KCM_DIR/alertmanager/alertmanager.yml"; do
+for f in "$FED_CFG" "$COMPOSE" "$VEC_CFG" "$NODE_DEFAULT" "$KCM_DIR/alertmanager/alertmanager.yml" "$KCM_DIR/nginx/nginx.conf"; do
   [ -f "$f" ] && run "cp -a '$f' '$BACKUP/$(basename "$f")'"
 done
 # каталог правил (внутри контейнера /etc/prometheus/rules)
@@ -152,11 +152,32 @@ else
   say "  /etc/default/prometheus-node-exporter не найден — node_exporter не systemd-пакетом?"
 fi
 
+# --- 5b. Alertmanager: стендовая схема маршрутизации (mailpit) ---
+STAND_AM="$HERE/alertmanager.stand.yml"
+say "== 5b. Alertmanager: схема маршрутизации на стенде (mailpit)"
+if [ -f "$STAND_AM" ] && [ -f "$AM_CFG" ]; then
+  if cmp -s "$STAND_AM" "$AM_CFG"; then
+    say "  уже установлена"
+  elif [ "$APPLY" = 1 ]; then
+    cp -a "$STAND_AM" "$AM_CFG"
+    if docker exec am-1 amtool --no-version-check check-config /etc/alertmanager/alertmanager.yml >/dev/null 2>&1; then
+      say "  config ok (amtool в am-1)"
+      curl -fsS -X POST http://127.0.0.1:9093/-/reload >/dev/null 2>&1 && say "  reload AM ok" || {
+        say "  AM reload FAILED — откат"; cp -a "$BACKUP/alertmanager.yml" "$AM_CFG"; curl -fsS -X POST http://127.0.0.1:9093/-/reload >/dev/null 2>&1 || true; }
+    else
+      say "  amtool FAILED — откат"; cp -a "$BACKUP/alertmanager.yml" "$AM_CFG"
+    fi
+  else
+    say "  [dry] заменить $AM_CFG на alertmanager.stand.yml + amtool + reload"
+  fi
+fi
+
 # --- 6. перечитать конфиги ---
 say "== 6. reload Prometheus и перезапуск изменённых контейнеров"
 if [ "$APPLY" = 1 ]; then
   docker compose -f "$COMPOSE" up -d postgres-exporter vector >/dev/null 2>&1 || \
     (cd "$KCM_DIR" && docker-compose up -d postgres-exporter vector >/dev/null 2>&1)
+  (cd "$KCM_DIR" && docker compose -f "$COMPOSE" exec -T nginx nginx -s reload >/dev/null 2>&1 || true)
   sleep 3
   if curl -fsS -X POST http://127.0.0.1:9091/-/reload >/dev/null; then
     say "  reload ok"

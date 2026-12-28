@@ -1,0 +1,119 @@
+# СТЕНД (mon1/mon2): та же схема маршрутизации, что в проде, но SMTP — mailpit,
+# без TLS/авторизации, а Watchdog уходит на nginx /ping (8088).
+# Прод-файл: alerting/alertmanager/alertmanager.yml (плейсхолдеры, smtp_*_file).
+# Схема маршрутизации для прода (alertmanager.yml).
+# Адреса и хосты — плейсхолдеры, заменить на реальные.
+# Проверено: amtool check-config → SUCCESS; маршруты — amtool config routes test.
+global:
+  smtp_smarthost: 'mailpit:1025'
+  smtp_from: 'alertmanager@polysys.cbr.loc'
+  smtp_require_tls: false
+
+route:
+  # По умолчанию — предупреждения в общий ящик мониторинга.
+  receiver: monitoring
+  # Группировка: одно письмо на «имя алерта + площадка + подсистема + важность»,
+  # внутри письма — все затронутые цели. Без этого один отказ хоста даст 20 писем.
+  group_by: ['alertname', 'site', 'contour', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    # Watchdog — во внешний приёмник каждую минуту. Пропал → сломан конвейер.
+    - matchers: ['alertname="KcmWatchdog"']
+      receiver: watchdog
+      group_by: ['alertname']
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
+    # Тестовый контур — отдельный ящик, чтобы не смешивать с продом.
+    - matchers: ['env="test"']
+      receiver: test-monitoring
+      repeat_interval: 24h
+    # Критичное — дежурному, чаще и быстрее.
+    - matchers: ['severity="critical"']
+      receiver: oncall
+      group_wait: 15s
+      group_interval: 5m
+      repeat_interval: 1h
+    # Пример маршрута подсистемы: критичное по contour=сти — их дежурному,
+    # continue оставляет копию общему дежурному. Раскомментировать с реальным адресом.
+    # - matchers: ['contour="сти"', 'severity="critical"']
+    #   receiver: sti-oncall
+    #   continue: true
+
+receivers:
+  - name: monitoring
+    email_configs:
+      - to: 'monitoring@polysys.cbr.loc'
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} ({{ .GroupLabels.site }}, {{ .GroupLabels.contour }})'
+
+  - name: oncall
+    email_configs:
+      - to: 'oncall@polysys.cbr.loc'
+        send_resolved: true
+        headers:
+          Subject: '[CRITICAL] {{ .GroupLabels.alertname }} ({{ .GroupLabels.site }}, {{ .GroupLabels.contour }})'
+
+  - name: test-monitoring
+    email_configs:
+      - to: 'monitoring-test@polysys.cbr.loc'
+        send_resolved: true
+
+  - name: watchdog
+    webhook_configs:
+      - url: 'http://nginx:8088/ping'
+        send_resolved: false
+
+inhibit_rules:
+  # Цель лежит 30 минут — предупреждение «не опрашивается» больше не нужно.
+  - source_matchers: ['alertname="KcmScrapeFailedLong"']
+    target_matchers: ['alertname="KcmScrapeFailed"']
+    equal: ['instance', 'job', 'site', 'env']
+
+  # Цель недоступна — всё производное от неё (диск, память, юниты) не показываем.
+  # category!="platform" важен: иначе предупреждение KcmScrapeFailed подавляло бы
+  # критические правила самой платформы по тому же инстансу (KcmCollectorDown,
+  # KcmScrapeFailedLong) — проверено сквозным прогоном, было именно так.
+  - source_matchers: ['alertname="KcmScrapeFailed"']
+    target_matchers: ['severity=~"warning|critical"', 'category!="platform"']
+    equal: ['instance', 'site']
+
+  # Подсистема лежит — отдельные пробы и «деградация» по ней не нужны.
+  - source_matchers: ['alertname="KcmServiceDown"']
+    target_matchers: ['alertname=~"KcmServiceDegraded|KcmProbeFailed"']
+    equal: ['contour', 'service', 'site', 'env']
+
+  # СУБД недоступна — её метрики (сессии, кэш) не считаем.
+  - source_matchers: ['alertname="KcmPgDown"']
+    target_matchers: ['alertname=~"KcmPg.*"']
+    equal: ['instance', 'site', 'env']
+
+  # Диск заполнен — предупреждения про тот же том не нужны.
+  - source_matchers: ['alertname="KcmDiskFull"']
+    target_matchers: ['alertname=~"KcmDiskAlmostFull|KcmDiskFillSoon"']
+    equal: ['instance', 'mountpoint', 'site', 'env']
+
+  # Критическое по тому же хосту гасит предупреждение — иначе на один и тот же
+  # симптом придут два письма (warning в общий ящик и critical дежурному).
+  - source_matchers: ['alertname="KcmMemoryCritical"']
+    target_matchers: ['alertname="KcmMemoryHigh"']
+    equal: ['instance', 'site', 'env']
+
+  # Подключения к СУБД: исчерпание (95%) гасит «насыщение» (80%).
+  - source_matchers: ['alertname="KcmPgConnectionExhausted"']
+    target_matchers: ['alertname="KcmPgConnectionSaturation"']
+    equal: ['instance', 'site', 'env']
+
+  # Сертификат: «истекает» (7 дней) гасит «истекает скоро» (30 дней).
+  - source_matchers: ['alertname="KcmSslCertExpiring"']
+    target_matchers: ['alertname="KcmSslCertExpiringSoon"']
+    equal: ['instance', 'service', 'site', 'env']
+
+  # Коллектор федерации лежит — отдельные «цель не опрашивается» по нему не нужны.
+  # (Критическое должно гасить предупреждение, а не наоборот.)
+  - source_matchers: ['alertname="KcmCollectorDown"']
+    target_matchers: ['alertname=~"KcmScrapeFailed|KcmScrapeFailedLong"']
+    equal: ['instance', 'job', 'site']

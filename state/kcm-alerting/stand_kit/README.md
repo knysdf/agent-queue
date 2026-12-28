@@ -32,6 +32,8 @@ bash alerting/check_email_delivery_stand.sh
 | 3 | дописывает в `vector.toml` источник `internal_metrics` + sink `prometheus_exporter:9598` | да |
 | 4 | добавляет `--collector.postmaster` сервису `postgres-exporter` в compose | да |
 | 5 | `--collector.systemd --collector.textfile.directory` в `/etc/default/prometheus-node-exporter` + restart | да |
+| 5b | ставит стендовую схему маршрутизации `alertmanager.stand.yml` (SMTP → `mailpit:1025`, Watchdog → `http://nginx:8088/ping`), `amtool check-config` в am-1, reload AM; при ошибке — откат | да |
+| 5b-nginx | добавляет в `nginx.conf` server `8088 /ping` — приёмник Watchdog, чтобы webhook получал 200 | да |
 | 6 | `docker compose up -d postgres-exporter vector`, затем `POST :9091/-/reload`; при ошибке reload — откат | — |
 | 7 | печатает: число правил, серии `up{job="alertmanager"}`, `up{job="vector"}`, `pg_postmaster_start_time_seconds`, `node_systemd_unit_state` | — |
 
@@ -43,9 +45,9 @@ bash alerting/check_email_delivery_stand.sh
    `curl -s http://127.0.0.1:9190/metrics | grep -i not_ready`. Если её нет (в нашем шиме
    её точно нет — он отдаёт 502 при отказе), правило `KcmZvirtExporterNotReady` удалить
    (оставить `KcmScrapeFailed`/`KcmNoDataZvirt`).
-2. **Alertmanager**: положить `alertmanager.yml` с реальными адресами и
-   `smtp_auth_password_file` (`0400`), `amtool check-config`, перезапуск am-1/am-2.
-   Нужен пароль приложения Yandex SMTP.
+2. **Прод-Alertmanager**: на стенде ставится `alertmanager.stand.yml` (mailpit);
+   для прода — `alerting/alertmanager/alertmanager.yml` с реальными адресами и
+   `smtp_auth_password_file` (`0400`). Нужен пароль приложения Yandex SMTP.
 3. **node_exporter** на хостах, где он не пакетом Debian (`/etc/default/prometheus-node-exporter`
    отсутствует): добавить те же флаги в его unit/compose.
 4. **Проверка писем** — `alerting/check_email_delivery_stand.sh` (mailpit) и реальное письмо
