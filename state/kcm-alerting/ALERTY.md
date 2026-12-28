@@ -170,7 +170,7 @@
 | `KcmTsdbCompactionFailed` | warning | 15m | `increase(prometheus_tsdb_compactions_failed_total[1h]) > 0` | Ошибка компактизации TSDB ({{ $labels.instance }}) |
 | `KcmTsdbWalCorrupt` | warning | 5m | `prometheus_tsdb_wal_corruptions_total > 0` | Повреждения WAL в TSDB ({{ $labels.instance }}) |
 | `KcmPrometheusRestartLoop` | warning | 5m | `changes(process_start_time_seconds[1h]) > 1` | Prometheus перезапускался более одного раза за час ({{ $labels.instance }}) |
-| `KcmAlertmanagerClusterDegraded` | warning | 10m | `alertmanager_cluster_members < 2` | Кластер Alertmanager без резерва ({{ $labels.instance }}) |
+| `KcmAlertmanagerClusterDegraded` | warning | 10m | `alertmanager_cluster_members < 2 and on(instance) alertmanager_cluster_enabled == 1` | Кластер Alertmanager без резерва ({{ $labels.instance }}) |
 | `KcmAlertmanagerNotificationsFailing` | critical | 10m | `sum(rate(alertmanager_notifications_failed_total[10m])) > 0` | Alertmanager не может доставить уведомления |
 | `KcmAlertmanagerNoData` | warning | — | `absent_over_time(alertmanager_cluster_members[30m])` | Метрик Alertmanager нет 30 минут |
 | `KcmVectorBufferSaturated` | warning | 10m | `(vector_buffer_size_events / vector_buffer_max_size_events) > 0.8` | Vector: буфер компонента {{ $labels.component_id }} заполнен |

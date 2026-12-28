@@ -45,8 +45,8 @@
  "files": [
   {
    "path": "ALERTY.md",
-   "bytes": 40521,
-   "sha256": "fab924d8f248538f61382534b822ba2c164d5f3f12632f864cd673b435720aa0"
+   "bytes": 40572,
+   "sha256": "fed334d4098ead3a32187b9066d97ecaeb84c7460f25caf00b9aeadc494b0e57"
   },
   {
    "path": "DEPLOY.md",
@@ -91,7 +91,7 @@
   {
    "path": "check_stand_after_deploy.sh",
    "bytes": 7608,
-   "sha256": "fc07fcffe0dd15a63dfbd1999ee7a60c67aa4cdefd91042a38322cb40792b653"
+   "sha256": "0804644c23aa8e522c22d8d8d4fb16d76f8bd6c3e135e229229bd7898d5cb6c1"
   },
   {
    "path": "deploy_stand.sh",
@@ -137,6 +137,11 @@
    "path": "review-round2.md",
    "bytes": 8114,
    "sha256": "22b36144665921fb9651029541e5f4e2e4eddc44423b0067b21e272046048483"
+  },
+  {
+   "path": "review-round3.md",
+   "bytes": 3935,
+   "sha256": "5fe928809b88cb178b404ddb3997b9b01e168b98c2d5e07b271ed06e2c595db0"
   },
   {
    "path": "review.md",
@@ -225,6 +230,6 @@
   }
  ],
  "note": "обновлено: env в equal 7 пар + sum by(instance,site,env) в правилах СУБД + on(instance,site,env); Vector-правило = KcmVectorBufferSaturated",
- "updated_msk": "2026-12-28 05:54 MSK",
+ "updated_msk": "2026-12-28 11:15 MSK",
  "self_reference_note": "manifest.json и evidence/* не входят в files (самоссылка); checksums.txt — список тех же files"
 }

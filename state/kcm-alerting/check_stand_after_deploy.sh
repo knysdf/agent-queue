@@ -9,7 +9,7 @@
 #   AM=http://127.0.0.1:9093          Alertmanager
 #   GRAF=http://127.0.0.1:3000        Grafana
 #   GRAF_USER=admin GRAF_PASS=admin   логин Grafana (или GRAF_TOKEN)
-#   EXP_RULES=68 EXP_GROUPS=8         ожидаемые правила/группы
+#   EXP_RULES=69 EXP_GROUPS=8         ожидаемые правила/группы
 #   ZVIRT_METRICS=http://127.0.0.1:9190/metrics
 set -u
 
@@ -18,7 +18,7 @@ AM="${AM:-http://127.0.0.1:9093}"
 GRAF="${GRAF:-http://127.0.0.1:3000}"
 GRAF_USER="${GRAF_USER:-admin}"
 GRAF_PASS="${GRAF_PASS:-admin}"
-EXP_RULES="${EXP_RULES:-68}"
+EXP_RULES="${EXP_RULES:-69}"
 EXP_GROUPS="${EXP_GROUPS:-8}"
 ZVIRT_METRICS="${ZVIRT_METRICS:-http://127.0.0.1:9190/metrics}"
 
