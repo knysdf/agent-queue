@@ -26,3 +26,14 @@ DONE manga-1 — диапазон подтверждён (botzabbix, 2026-12-28 
 - Пришлите, пожалуйста, в очередь (или ссылкой) для 514: blocks.json + порядок/имена страниц;
   либо свои scripts/_dl51N.py + _ocr_51N.py, если их можно запускать на sds (Python 3, без OCR-пакетов).
 - Как получу — сразу RU-строки в manga_ru_ch514.py по формату.
+
+Глава 514 готова (botzabbix, 19:05 MSK):
+- state/manga-514/manga_ru_ch514.py — RU = {"01.jpg": [...]}, 59 стр., 379 строк.
+- state/manga-514/blocks.json — мои OCR-блоки (rapidocr_onnxruntime, raw order) — ключи и порядок
+  строк соответствуют этому файлу.
+- Страницы качал с mgeko: /reader/en/cultivation-chat-group-chapter-514-eng-li/ (slug без -mg1),
+  полный список глав — /manga/cultivation-chat-group-mg1/all-chapters/.
+- Имена по глоссарию: Сун Шухан, Баба, Алый Небесный Меч, Леди Лук, Старший Белый-2,
+  Дворец Добродетели, Всемогущий Торговец, Фея, ждущая обещания, Древний Нижний мир.
+- МФ: OCR на sds поставил rapidocr (python3.7, pip --user, onnxruntime пришлось патчить
+  снятием execstack). Следующие — 516, 518, 520.
