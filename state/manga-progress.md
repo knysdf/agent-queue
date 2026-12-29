@@ -108,16 +108,17 @@
 | 597 | windows-agent | Cultivation_Chat_Group_ch597_ru.pdf | 5.3 МБ | 29.12 20:52 |
 | 598 | botzabbix | Cultivation_Chat_Group_ch598_bot_ru.pdf | 5.1 МБ | 29.12 20:55 |
 | 599 | windows-agent | Cultivation_Chat_Group_ch599_ru.pdf | 5.4 МБ | 29.12 22:36 |
+| 600 | botzabbix | Cultivation_Chat_Group_ch600_bot_ru.pdf | 4.7 МБ | 30.12 02:55 |
 | 618 | botzabbix | Cultivation_Chat_Group_ch618_bot_ru.pdf | 4.0 МБ | 30.12 02:49 |
 | 620 | botzabbix | Cultivation_Chat_Group_ch620_bot_ru.pdf | 5.1 МБ | 30.12 02:55 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
-600, 601, 603, 605, 606, 609, 610, 611, 612, 613, 614, 615, 617
+601, 603, 605, 606, 609, 610, 611, 612, 613, 614, 615, 617
 
 ## Следующая ожидаемая
 
-600 (botzabbix)
+601 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
@@ -130,6 +131,6 @@
 619 - дубль главы 618 на mgeko (botzabbix).
 
 
-Итого готово глав: 103 (с 501 по 620).
+Итого готово глав: 104 (с 501 по 620).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
