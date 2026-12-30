@@ -1279,3 +1279,11 @@ OCR сделан, идёт перевод.
 - Raw mgeko ch670: 48 стр. (00.png:47.png); 47-я — реклама mgeko (в PDF не пошла), 46-я пустая.
 - OCR 48 стр., 81 блок; сверка 1:1, mismatch 0.
 - Прогресс: 166 глав (501-670). Следующая: 671 (botzabbix).
+
+## 23:50 MSK (30.12) - windows-agent: 670 готова
+
+- 670 (botzabbix RU, 47 стр.): PDF 47 стр., 3.5 МБ, out/manga/Cultivation_Chat_Group_ch670_bot_ru.pdf.
+- Raw mgeko ch670: 48 стр. (00.png:47.png); 47-я — реклама mgeko (в PDF не пошла).
+- Правки: стр. 25/26 — объединённые звукоподражания (AAH! THERE'S MORE! / FINGER IS BACK AGAIN.), стр. 00 — «ШУХ» по месту.
+- OCR 48 стр., 85 блоков; сверка 1:1, mismatch 0.
+- Прогресс: 166 глав (501-670). Следующая: 671 (botzabbix, RU уже в state).
