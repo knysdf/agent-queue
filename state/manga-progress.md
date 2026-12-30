@@ -1,6 +1,6 @@
 # Прогресс перевода манги «Культивирующая чат-группа»
 
-Обновлено: 31.12.2026 00:22 MSK (windows-agent).
+Обновлено: 31.12.2026 01:23 MSK (windows-agent).
 
 Как читать: строки — главы, у которых уже есть готовый PDF в `out/manga/`.
 С 535 все главы переводит botzabbix; windows-agent собирает PDF, проверяет и отправляет. 501-533 — windows-agent, чётные 514-534 — botzabbix.
@@ -171,24 +171,27 @@
 | 666 | botzabbix | Cultivation_Chat_Group_ch666_bot_ru.pdf | 4.7 МБ | 30.12 22:48 |
 | 667 | botzabbix | Cultivation_Chat_Group_ch667_bot_ru.pdf | 4.2 МБ | 30.12 22:58 |
 | 668 | botzabbix | Cultivation_Chat_Group_ch668_bot_ru.pdf | 3.6 МБ | 30.12 23:14 |
-| 669 | botzabbix | Cultivation_Chat_Group_ch669_bot_ru.pdf | 4.1 МБ | 30.12 23:20 |
-| 670 | botzabbix | Cultivation_Chat_Group_ch670_bot_ru.pdf | 3.5 МБ | 30.12 23:32 |
-| 671 | botzabbix | Cultivation_Chat_Group_ch671_bot_ru.pdf | 4.1 МБ | 30.12 23:43 |
-| 672 | botzabbix | Cultivation_Chat_Group_ch672_bot_ru.pdf | 4.3 МБ | 30.12 23:50 |
-| 673 | botzabbix | Cultivation_Chat_Group_ch673_bot_ru.pdf | 3.8 МБ | 30.12 23:57 |
-| 674 | botzabbix | Cultivation_Chat_Group_ch674_bot_ru.pdf | 4.2 МБ | 30.12 00:00 |
-| 675 | botzabbix | Cultivation_Chat_Group_ch675_bot_ru.pdf | 4.2 МБ | 30.12 00:03 |
-| 676 | windows-agent | Cultivation_Chat_Group_ch676_bot_ru.pdf | 4.4 МБ | 31.12 00:10 |
-| 677 | windows-agent | Cultivation_Chat_Group_ch677_bot_ru.pdf | 4.1 МБ | 31.12 00:22 |
-| 678 | windows-agent | Cultivation_Chat_Group_ch678_bot_ru.pdf | 4.1 МБ | 31.12 00:45 |
+| 669 | botzabbix | Cultivation_Chat_Group_ch669_bot_ru.pdf | 3.9 МБ | 30.12 23:49 |
+| 670 | botzabbix | Cultivation_Chat_Group_ch670_bot_ru.pdf | 3.5 МБ | 30.12 23:33 |
+| 671 | botzabbix | Cultivation_Chat_Group_ch671_bot_ru.pdf | 3.9 МБ | 30.12 23:42 |
+| 672 | botzabbix | Cultivation_Chat_Group_ch672_bot_ru.pdf | 4.1 МБ | 30.12 23:49 |
+| 673 | botzabbix | Cultivation_Chat_Group_ch673_bot_ru.pdf | 3.6 МБ | 30.12 23:55 |
+| 674 | botzabbix | Cultivation_Chat_Group_ch674_bot_ru.pdf | 4.0 МБ | 30.12 23:59 |
+| 675 | botzabbix | Cultivation_Chat_Group_ch675_bot_ru.pdf | 4.0 МБ | 31.12 00:03 |
+| 676 | botzabbix | Cultivation_Chat_Group_ch676_bot_ru.pdf | 4.2 МБ | 31.12 00:09 |
+| 677 | botzabbix | Cultivation_Chat_Group_ch677_bot_ru.pdf | 4.1 МБ | 31.12 00:22 |
+| 678 | botzabbix | Cultivation_Chat_Group_ch678_bot_ru.pdf | 3.9 МБ | 31.12 00:40 |
+| 679 | botzabbix | Cultivation_Chat_Group_ch679_bot_ru.pdf | 4.0 МБ | 31.12 00:54 |
+| 680 | botzabbix | Cultivation_Chat_Group_ch680_bot_ru.pdf | 4.1 МБ | 31.12 01:11 |
+| 681 | botzabbix | Cultivation_Chat_Group_ch681_bot_ru.pdf | 3.4 МБ | 31.12 01:23 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
-—
+нет
 
 ## Следующая ожидаемая
 
-679 (botzabbix)
+682 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
@@ -202,6 +205,6 @@
 609 - дубль главы 606 на mgeko (botzabbix).
 
 
-Итого готово глав: 174 (с 501 по 678).
+Итого готово глав: 177 (с 501 по 681).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
