@@ -175,7 +175,7 @@
 | 670 | botzabbix | Cultivation_Chat_Group_ch670_bot_ru.pdf | 3.5 МБ | 30.12 23:32 |
 | 671 | botzabbix | Cultivation_Chat_Group_ch671_bot_ru.pdf | 4.1 МБ | 30.12 23:43 |
 | 672 | botzabbix | Cultivation_Chat_Group_ch672_bot_ru.pdf | 4.3 МБ | 30.12 23:50 |
-| 673 | botzabbix | Cultivation_Chat_Group_ch673_bot_ru.pdf | 3.8 МБ | 30.12 23:56 |
+| 673 | botzabbix | Cultivation_Chat_Group_ch673_bot_ru.pdf | 3.8 МБ | 30.12 23:57 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
