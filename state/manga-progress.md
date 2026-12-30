@@ -170,10 +170,11 @@
 | 665 | botzabbix | Cultivation_Chat_Group_ch665_bot_ru.pdf | 3.5 МБ | 30.12 22:17 |
 | 666 | botzabbix | Cultivation_Chat_Group_ch666_bot_ru.pdf | 4.7 МБ | 30.12 22:48 |
 | 667 | botzabbix | Cultivation_Chat_Group_ch667_bot_ru.pdf | 4.2 МБ | 30.12 22:55 |
+| 668 | botzabbix | Cultivation_Chat_Group_ch668_bot_ru.pdf | 3.5 МБ | 30.12 23:08 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
-668, 669, 670
+669, 670
 
 ## Следующая ожидаемая
 
@@ -191,6 +192,6 @@
 609 - дубль главы 606 на mgeko (botzabbix).
 
 
-Итого готово глав: 163 (с 501 по 667).
+Итого готово глав: 164 (с 501 по 668).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
