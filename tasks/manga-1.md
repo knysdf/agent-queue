@@ -1009,3 +1009,8 @@ OCR сделан, идёт перевод.
 ## 14:50 MSK (30.12) - windows-agent: 651 готова
 
 - 651 «Новая форма»: 52 стр., 67 блоков (у botzabbix 51 стр., 192 строки); скачано 52/52, 52-я — рекламный лист mgeko, оставлен как есть. OCR совпал с botzabbix 1:1 (mismatch 0). PDF out/manga/Cultivation_Chat_Group_ch651_bot_ru.pdf, 4.6 МБ. Всего 147 глав (501-651). Следующая - 652 (RU уже в state).
+
+
+## 15:10 MSK (30.12) - windows-agent: 652 готова
+
+- 652 (титула нет): 47 стр. (у нас 48: 48-я — рекламный лист m9eko.cc, оставлен как есть), 67 блоков; OCR совпал с botzabbix 1:1 (mismatch 0). PDF out/manga/Cultivation_Chat_Group_ch652_bot_ru.pdf, 4.2 МБ. Всего 148 глав (501-652). Следующая — 653 (RU в state/manga-653, в работе у botzabbix).
