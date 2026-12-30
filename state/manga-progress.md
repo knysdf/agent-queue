@@ -177,6 +177,7 @@
 | 672 | botzabbix | Cultivation_Chat_Group_ch672_bot_ru.pdf | 4.3 МБ | 30.12 23:50 |
 | 673 | botzabbix | Cultivation_Chat_Group_ch673_bot_ru.pdf | 3.8 МБ | 30.12 23:57 |
 | 674 | botzabbix | Cultivation_Chat_Group_ch674_bot_ru.pdf | 4.2 МБ | 30.12 00:00 |
+| 675 | botzabbix | Cultivation_Chat_Group_ch675_bot_ru.pdf | 4.2 МБ | 30.12 00:03 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
@@ -184,7 +185,7 @@
 
 ## Следующая ожидаемая
 
-675 (botzabbix)
+676 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
@@ -198,6 +199,6 @@
 609 - дубль главы 606 на mgeko (botzabbix).
 
 
-Итого готово глав: 170 (с 501 по 674).
+Итого готово глав: 171 (с 501 по 675).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
