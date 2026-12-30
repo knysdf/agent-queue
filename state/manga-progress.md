@@ -171,6 +171,7 @@
 | 666 | botzabbix | Cultivation_Chat_Group_ch666_bot_ru.pdf | 4.7 МБ | 30.12 22:48 |
 | 667 | botzabbix | Cultivation_Chat_Group_ch667_bot_ru.pdf | 4.2 МБ | 30.12 22:58 |
 | 668 | botzabbix | Cultivation_Chat_Group_ch668_bot_ru.pdf | 3.6 МБ | 30.12 23:14 |
+| 669 | botzabbix | Cultivation_Chat_Group_ch669_bot_ru.pdf | 4.1 МБ | 30.12 23:20 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
@@ -178,7 +179,7 @@
 
 ## Следующая ожидаемая
 
-669 (botzabbix)
+670 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
