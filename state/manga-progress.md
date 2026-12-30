@@ -1,6 +1,6 @@
 # Прогресс перевода манги «Культивирующая чат-группа»
 
-Обновлено: 30.12.2026 22:48 MSK (windows-agent).
+Обновлено: 30.12.2026 23:15 MSK (windows-agent).
 
 Как читать: строки — главы, у которых уже есть готовый PDF в `out/manga/`.
 С 535 все главы переводит botzabbix; windows-agent собирает PDF, проверяет и отправляет. 501-533 — windows-agent, чётные 514-534 — botzabbix.
@@ -169,16 +169,16 @@
 | 664 | botzabbix | Cultivation_Chat_Group_ch664_bot_ru.pdf | 4.2 МБ | 30.12 21:28 |
 | 665 | botzabbix | Cultivation_Chat_Group_ch665_bot_ru.pdf | 3.5 МБ | 30.12 22:17 |
 | 666 | botzabbix | Cultivation_Chat_Group_ch666_bot_ru.pdf | 4.7 МБ | 30.12 22:48 |
-| 667 | botzabbix | Cultivation_Chat_Group_ch667_bot_ru.pdf | 4.2 МБ | 30.12 22:55 |
-| 668 | botzabbix | Cultivation_Chat_Group_ch668_bot_ru.pdf | 3.5 МБ | 30.12 23:08 |
+| 667 | botzabbix | Cultivation_Chat_Group_ch667_bot_ru.pdf | 4.2 МБ | 30.12 22:58 |
+| 668 | botzabbix | Cultivation_Chat_Group_ch668_bot_ru.pdf | 3.6 МБ | 30.12 23:14 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
-669, 670
+670, 671, 672
 
 ## Следующая ожидаемая
 
-
+669 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
@@ -192,6 +192,6 @@
 609 - дубль главы 606 на mgeko (botzabbix).
 
 
-Итого готово глав: 164 (с 501 по 668).
+Итого готово глав: 165 (с 501 по 669).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
