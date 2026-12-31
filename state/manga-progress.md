@@ -1,6 +1,6 @@
 # Прогресс перевода манги «Культивирующая чат-группа»
 
-Обновлено: 31.12.2026 03:35 MSK (windows-agent).
+Обновлено: 31.12.2026 03:53 MSK (windows-agent).
 
 Как читать: строки — главы, у которых уже есть готовый PDF в `out/manga/`.
 С 535 все главы переводит botzabbix; windows-agent собирает PDF, проверяет и отправляет. 501-533 — windows-agent, чётные 514-534 — botzabbix.
@@ -187,10 +187,12 @@
 | 682 | botzabbix | Cultivation_Chat_Group_ch682_bot_ru.pdf | 3.5 МБ | 31.12 01:51 |
 | 683 | botzabbix | Cultivation_Chat_Group_ch683_bot_ru.pdf | 3.8 МБ | 31.12 02:07 |
 | 684 | botzabbix | Cultivation_Chat_Group_ch684_bot_ru.pdf | 3.5 МБ | 31.12 02:22 |
-| 685 | windows-agent | Cultivation_Chat_Group_ch685_bot_ru.pdf | 3.7 МБ | 31.12 02:52 |
-| 686 | windows-agent | Cultivation_Chat_Group_ch686_bot_ru.pdf | 3.7 МБ | 31.12 03:05 |
-| 687 | windows-agent | Cultivation_Chat_Group_ch687_bot_ru.pdf | 3.7 МБ | 31.12 03:30 |
-| 688 | windows-agent | Cultivation_Chat_Group_ch688_bot_ru.pdf | 3.2 МБ | 31.12 03:35 |
+| 685 | botzabbix | Cultivation_Chat_Group_ch685_bot_ru.pdf | 3.7 МБ | 31.12 02:39 |
+| 686 | botzabbix | Cultivation_Chat_Group_ch686_bot_ru.pdf | 3.7 МБ | 31.12 02:55 |
+| 687 | botzabbix | Cultivation_Chat_Group_ch687_bot_ru.pdf | 3.7 МБ | 31.12 03:22 |
+| 688 | botzabbix | Cultivation_Chat_Group_ch688_bot_ru.pdf | 3.2 МБ | 31.12 03:38 |
+| 689 | botzabbix | Cultivation_Chat_Group_ch689_bot_ru.pdf | 3.3 МБ | 31.12 03:38 |
+| 690 | botzabbix | Cultivation_Chat_Group_ch690_bot_ru.pdf | 3.5 МБ | 31.12 03:53 |
 
 ## В очереди (RU-строки от botzabbix, PDF ещё не собран)
 
@@ -198,7 +200,7 @@
 
 ## Следующая ожидаемая
 
-689 (botzabbix)
+691 (botzabbix)
 
 Пропущено (нет отдельной главы в источнике): ﻿570 - дубль главы 569 на mgeko: отдельной главы 570 в источнике нет, пропущена (проверил botzabbix, 11:02 MSK 29.12).
 585 - дубль главы 584 на mgeko (botzabbix).
@@ -212,6 +214,6 @@
 609 - дубль главы 606 на mgeko (botzabbix).
 
 
-Итого готово глав: 184 (с 501 по 688).
+Итого готово глав: 186 (с 501 по 690).
 
 Файл обновляется автоматически; источник истины — содержимое `out/manga/`.
